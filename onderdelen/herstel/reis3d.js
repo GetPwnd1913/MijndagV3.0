@@ -15,12 +15,13 @@ async function threeLaden(){
 function reisWebglKan(){ try{ const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); }catch(e){ return false; } }
 async function reisStart(key){
   if(reisOpen) return;
-  if(KT_RUSTIG() || !reisWebglKan()) return openReis(key);
-  try{ await openReis3D(key); }
-  catch(err){ try{ if(reisOpen && reisOpen.id === "reisFilm"){ reisOpen.remove(); reisOpen = null; document.body.classList.remove("reisopen"); } }catch(e){} openReis(key); }
+  const muziek = typeof reisMuziek === "function" ? reisMuziek() : null;   // meteen, nog binnen de tik (anders geen geluid op de iPhone)
+  if(KT_RUSTIG() || !reisWebglKan()) return openReis(key, muziek);
+  try{ await openReis3D(key, muziek); }
+  catch(err){ try{ if(reisOpen && reisOpen.id === "reisFilm"){ reisOpen.remove(); reisOpen = null; document.body.classList.remove("reisopen"); } }catch(e){} openReis(key, muziek); }
 }
 
-async function openReis3D(key){
+async function openReis3D(key, muziek){
   const since = settings.since; if(!since || !key || reisOpen) return;
   const s = mpSoort(since, key); if(!s) return;
   const eind = mpKeytag(since, key, s);
@@ -41,11 +42,12 @@ async function openReis3D(key){
   titel.appendChild(titelSub); titel.appendChild(titelDatum);
   const sr = el("div", "sr-only");
   [laag, intro, titel, x, knoppen, hint, sr].forEach(n => back.appendChild(n));
+  const gk = reisGeluidKnop(muziek); if(gk) back.appendChild(gk);
   document.body.appendChild(back); document.body.classList.add("reisopen");
   requestAnimationFrame(() => back.classList.add("show"));
   let gesloten = false;
   const sluit = () => {
-    if(gesloten) return; gesloten = true; if(reisOpen === back) reisOpen = null;
+    if(gesloten) return; gesloten = true; if(reisOpen === back) reisOpen = null; if(muziek) muziek.stop();
     document.removeEventListener("keydown", toets); window.removeEventListener("resize", maat);
     back.classList.remove("show"); document.body.classList.remove("reisopen");
     setTimeout(() => { back.remove(); try{ opruimen(); }catch(e){} }, 400);
@@ -387,13 +389,11 @@ async function openReis3D(key){
 
   // ---- teksten (HTML) ----
   const kies = (l, i) => vt(l[i % l.length][0], l[i % l.length][1]);
-  const ankers = [24].concat(tags.map((t, i) => tagZ(i)), [Z_END + 30]), plekken = [];
-  for(let i = 0; i < ankers.length - 1; i++){ const a = ankers[i], b = ankers[i + 1], m2 = a - b; if(m2 > 90) plekken.push(a - m2 * .32, a - m2 * .7); else if(m2 > 30) plekken.push((a + b) / 2); }
-  let ie = 0, im2 = 0, ic = 0;
-  const teksten = plekken.map((z0, k) => {
-    const soort = k % 3 === 0 && ie < eigen.length ? "eigen" : k % 3 === 1 ? "motivatie" : "compliment";
-    const t = soort === "eigen" ? eigen[ie++] : soort === "motivatie" ? kies(REIS_TEKST.motivatie, im2++) : kies(REIS_TEKST.compliment, ic++);
-    const n2 = el("div", "r3tekst r3" + soort, t); laag.appendChild(n2); return {z: z0, n: n2};
+  // teksten per stuk van de reis (van keytag naar keytag): wat je in díe periode deed, op de weg tussen die twee keytags
+  const teksten = [];
+  geg.segmenten.forEach((seg, k) => {
+    const a = tagZ(k), b = k < n - 1 ? tagZ(k + 1) : Z_END + 30, lijst = reisSegmentTeksten(seg, k);
+    lijst.forEach((tx, j) => { const n2 = el("div", "r3tekst r3" + tx.soort, tx.t); laag.appendChild(n2); teksten.push({z: a + (b - a) * (lijst.length === 1 ? .5 : .3 + j * .42), n: n2}); });
   });
   titelSub.textContent = kies(REIS_TEKST.compliment, eigen.length + n);
 
@@ -411,7 +411,7 @@ async function openReis3D(key){
     [.82, [36, 58, 124], [238, 140, 96], [40, 32, 46], [255, 150, 90]], [1, [58, 104, 176], [255, 196, 140], [70, 60, 64], [255, 196, 130]]];
   const kleurOp = p => { let i = 0; while(i < kleurStops.length - 2 && p > kleurStops[i + 1][0]) i++; const a = kleurStops[i], b = kleurStops[i + 1], f = sm(a[0], b[0], p);
     return [1, 2, 3, 4].map(k => lin(a[k]).lerp(lin(b[k]), f)); };
-  let t0 = performance.now(), sprong = 0, stil = null, vorige = 0, klaarGezet = false, eindKnal = false, camY = 0;
+  let t0 = performance.now(), sprong = 0, stil = null, vorige = 0, klaarGezet = false, eindKnal = false, camY = 0, muziekT = -1, muziekEind = false;
   const v3 = new THREE.Vector3(), kijkNaar = new THREE.Vector3();
   const frame = nu => {
     if(gesloten) return;
@@ -419,6 +419,7 @@ async function openReis3D(key){
     const t = stil != null ? stil : (nu - t0) / 1000 + sprong;
     const cz = camZop(t), reis = Math.max(0, Math.min(1, (Z0 - cz) / (Z0 - Z_STOP))), eindT = Math.max(0, t - T_EIND);
     const p = Math.min(1, reis * .88 + sm(0, 3.5, eindT) * .12);
+    if(muziek){ if(t - muziekT > .5){ muziekT = t; muziek.voortgang(reis); } if(eindT > 0 && !muziekEind){ muziekEind = true; muziek.finale(); } }
     // camera: op ooghoogte boven de weg, kijkt een stuk vooruit; aan het eind iets omhoog en naar de keytag
     const kijkVer = 16, cx = padX(cz) * .85 + padX(cz - 6) * .15;
     const doelY = padY(cz) + 1.75 + Math.sin(t * 1.7) * .03 + sm(0, 3, eindT) * .6;
@@ -522,8 +523,9 @@ async function openReis3D(key){
     requestAnimationFrame(frame);
   };
   opruimen = () => { renderer.dispose(); [rtBeeld, rtA, rtB].forEach(r => r.dispose()); scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); };
-  opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; eindKnal = false; klaarGezet = false; tagObj.forEach(o => o.voorbij = false); vLeven.fill(0); knoppen.classList.remove("toon"); hint.classList.remove("weg"); };
+  opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; eindKnal = false; muziekEind = false; if(muziek) muziek.start(); klaarGezet = false; tagObj.forEach(o => o.voorbij = false); vLeven.fill(0); knoppen.classList.remove("toon"); hint.classList.remove("weg"); };
   cv.addEventListener("click", () => { const nuT = (performance.now() - t0) / 1000 + sprong; if(nuT < T_EIND) sprong += T_EIND - nuT; });
   window.__reis3d = {zetTijd: sec => { stil = sec; }, door: () => { stil = null; }, duur: () => T_EIND + 4};
+  t0 = performance.now(); if(muziek) muziek.start();
   requestAnimationFrame(frame);
 }

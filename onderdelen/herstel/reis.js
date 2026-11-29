@@ -79,15 +79,41 @@ async function reisGegevens(key){
   if(trots) eigen.push(vt("Trots op: ", "Proud of: ") + trots.toLowerCase());
   if(goed) eigen.push(vt("Wat goed ging: ", "What went well: ") + goed.toLowerCase());
   if(telling.service > 0) eigen.push(vt(telling.service + " keer service gedaan", "Did service " + telling.service + (telling.service === 1 ? " time" : " times")));
-  return {tags, eigen};
+  // per stuk van de reis (van de ene keytag naar de volgende): wat je in díe periode deed
+  const s2 = mpSoort(since, key), eindTag = s2 ? mpKeytag(since, key, s2) : null;
+  const punten = tags.map(t => t.key).concat([key]), segmenten = [];
+  for(let k = 0; k < tags.length; k++){
+    const van = punten[k], tot = punten[k + 1], laatste = k === tags.length - 1;
+    const ds = dagen.filter(e => e.date >= van && (laatste ? e.date <= tot : e.date < tot));
+    const meet = ds.reduce((n, e) => { const pl = meetingPlacesOf(e); return n + (pl === null ? 0 : pl.length || 1); }, 0);
+    segmenten.push({vanLabel: k === 0 ? vt("je begin", "your start") : tags[k].label, totLabel: laatste ? (eindTag ? eindTag.label : mpTitel(s2).replace(/ clean!$|!$/, "")) : tags[k + 1].label,
+      dagen: ds.length, meetings: meet, dankbaar: eerste(ds.map(e => picked(e, "q10", 0))), goed: eerste(ds.map(e => picked(e, "q7", 0)))});
+  }
+  return {tags, eigen, segmenten};
 }
-async function openReis(key){
+// de teksten voor één stuk van de reis: eerst wat je toen deed, dan iets uit je eigen woorden van toen;
+// geen gegevens in die periode: een motiverende zin of een compliment (afwisselend)
+function reisSegmentTeksten(seg, k){
+  const uit = [], kl = s => s.charAt(0).toLowerCase() + s.slice(1);
+  if(seg.dagen > 0){
+    const m = seg.meetings;
+    uit.push({soort: "eigen", t: vt("Van " + seg.vanLabel + " tot " + seg.totLabel + ": " + seg.dagen + (seg.dagen === 1 ? " dagbeschouwing" : " dagbeschouwingen") + (m ? " en " + m + (m === 1 ? " meeting" : " meetings") : ""),
+      "From " + seg.vanLabel + " to " + seg.totLabel + ": " + seg.dagen + (seg.dagen === 1 ? " daily reflection" : " daily reflections") + (m ? " and " + m + (m === 1 ? " meeting" : " meetings") : ""))});
+  }
+  // je eigen woorden van toen, als citaat (de knopjes zijn in de ik-vorm: "mijn sponsor", "Ik ben naar buiten geweest")
+  if(seg.dankbaar) uit.push({soort: "compliment", t: vt("Toen schreef je: ‘Ik ben dankbaar voor ", "Back then you wrote: ‘I am grateful for ") + kl(seg.dankbaar) + "’"});
+  else if(seg.goed) uit.push({soort: "compliment", t: vt("Toen schreef je: ‘", "Back then you wrote: ‘") + seg.goed.charAt(0).toUpperCase() + seg.goed.slice(1) + "’"});
+  const reserve = [REIS_TEKST.motivatie, REIS_TEKST.compliment];
+  while(uit.length < 2){ const l = reserve[(k + uit.length) % 2], x = l[(k * 2 + uit.length) % l.length]; uit.push({soort: l === REIS_TEKST.motivatie ? "motivatie" : "compliment", t: vt(x[0], x[1])}); }
+  return uit;
+}
+async function openReis(key, muziek){
   const since = settings.since; if(!since || !key || reisOpen) return;
   const s = mpSoort(since, key); if(!s) return;
   const eind = mpKeytag(since, key, s);
   try{ localStorage.setItem("dagbeschouwing:reis:" + key, "1"); }catch(e){}
   // ---- gegevens: keytags onderweg, cijfers en eigen woorden tot deze mijlpaal ----
-  const {tags, eigen} = await reisGegevens(key);
+  const {tags, eigen, segmenten} = await reisGegevens(key);
   const kies = (l, i) => vt(l[i % l.length][0], l[i % l.length][1]);
   const rust = KT_RUSTIG();
 
@@ -101,6 +127,7 @@ async function openReis(key){
   const dicht = el("button", "primary", vt("Sluiten", "Close")); dicht.type = "button";
   knoppen.appendChild(opnieuw); knoppen.appendChild(dicht); back.appendChild(knoppen);
   const hint = el("div", "reishint", vt("Tik om door te gaan naar het eind", "Tap to skip to the end")); back.appendChild(hint);
+  const gk = typeof reisGeluidKnop === "function" ? reisGeluidKnop(muziek) : null; if(gk) back.appendChild(gk);
   // schermlezer: de hele reis als tekst
   const sr = el("div", "sr-only"); sr.textContent = [mpTitel(s), vt("Van ", "From ") + shortDate(since) + vt(" tot ", " to ") + shortDate(key)].concat(eigen).join(". "); back.appendChild(sr);
   document.body.appendChild(back); document.body.classList.add("reisopen");
@@ -135,17 +162,12 @@ async function openReis(key){
     return msEnd;
   };
   // teksten: tussen de keytags, afwisselend eigen woorden, motivatie en complimenten
+  // teksten per stuk van de reis (van keytag naar keytag): wat je in díe periode deed
   const teksten = [];
-  const ankers = [C0 + 4].concat(tags.map((t, i) => tagD(i)), [D_END - 9]);
-  const plekken = [];
-  for(let i = 0; i < ankers.length - 1; i++){ const a = ankers[i], b = ankers[i + 1], m2 = b - a; if(m2 > 30) plekken.push(a + m2 * .33, a + m2 * .7); else if(m2 > 12) plekken.push((a + b) / 2); }
-  let ie = 0, im = 0, ic = 0;
-  for(let k = 0; k < plekken.length; k++){
-    const d = plekken[k];
-    const soort = k % 3 === 0 && ie < eigen.length ? "eigen" : k % 3 === 1 ? "motivatie" : "compliment";
-    const t = soort === "eigen" ? eigen[ie++] : soort === "motivatie" ? kies(REIS_TEKST.motivatie, im++) : kies(REIS_TEKST.compliment, ic++);
-    teksten.push({d, t, soort, kant: k % 2 ? 1 : -1});
-  }
+  segmenten.forEach((seg, k) => {
+    const a = tagD(k), b = k < n - 1 ? tagD(k + 1) : D_END - 9, lijst = reisSegmentTeksten(seg, k);
+    lijst.forEach((tx, j) => teksten.push({d: a + (b - a) * (lijst.length === 1 ? .5 : .3 + j * .42), t: tx.t, soort: tx.soort, kant: (teksten.length % 2) ? 1 : -1}));
+  });
   // tijd: intro, reis, eindbeeld
   const T_INTRO = rust ? 0 : 3.2, T_REIS = rust ? 0 : Math.max(14, Math.min(26, 5 + n * 2.4)), T_EIND = T_INTRO + T_REIS;
   const camOp = t => {
@@ -165,7 +187,7 @@ async function openReis(key){
   const vonken = [];     // knallen bij keytags en het eind
   const knal = (x0, y0, aantal, kracht, soorten) => { for(let i = 0; i < aantal; i++){ const a = rnd() * 6.28, sn = (.3 + rnd()) * kracht; vonken.push({x: x0, y: y0, vx: Math.cos(a) * sn, vy: Math.sin(a) * sn - kracht * .3, l: 1, lv: .008 + rnd() * .012, s: 6 + rnd() * 12, b: soorten[Math.floor(rnd() * soorten.length)]}); } };
   const gepasseerd = new Set();
-  let eindKnal = false, t0 = performance.now(), sprong = 0, stil = null, klaarGezet = false, vorige = 0;
+  let eindKnal = false, t0 = performance.now(), sprong = 0, stil = null, klaarGezet = false, vorige = 0, muziekT = -1, muziekEind = false;
 
   // ---- tekenen ----
   const lucht = p => {   // p = 0 (nacht) … 1 (zonsopkomst)
@@ -181,6 +203,7 @@ async function openReis(key){
     const cam = camOp(t), reis = Math.max(0, Math.min(1, (cam - C0) / (C_END - C0)));
     const eindT = Math.max(0, t - T_EIND);
     const p = Math.min(1, reis * .86 + reisSmooth(0, 3.5, eindT) * .14);
+    if(muziek){ if(t - muziekT > .5){ muziekT = t; muziek.voortgang(reis); } if(eindT > 0 && !muziekEind){ muziekEind = true; muziek.finale(); } }
     const L = lucht(p), seiz = reisSeizoenOp(msOp(cam + 6));
     const licht = .32 + .68 * reisSmooth(.15, 1, p);
     const HOR = H * .42, F = Math.min(W * 1.05, H * .8), CH = 1.55;
@@ -471,7 +494,7 @@ async function openReis(key){
   };
 
   const sluit = () => {
-    if(reisOpen !== back) return; reisOpen = null;
+    if(reisOpen !== back) return; reisOpen = null; if(muziek) muziek.stop();
     window.removeEventListener("resize", maat); document.removeEventListener("keydown", toets);
     back.classList.remove("show"); document.body.classList.remove("reisopen");
     setTimeout(() => back.remove(), 350);
@@ -479,10 +502,98 @@ async function openReis(key){
   const toets = e => { if(e.key === "Escape") sluit(); };
   document.addEventListener("keydown", toets);
   x.onclick = sluit; dicht.onclick = sluit;
-  opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; gepasseerd.clear(); eindKnal = false; vonken.length = 0; klaarGezet = false; knoppen.classList.remove("toon"); hint.classList.remove("weg"); };
+  opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; muziekEind = false; if(muziek) muziek.start(); gepasseerd.clear(); eindKnal = false; vonken.length = 0; klaarGezet = false; knoppen.classList.remove("toon"); hint.classList.remove("weg"); };
   cv.onclick = () => { const nuT = (performance.now() - t0) / 1000 + sprong; if(nuT < T_EIND) sprong += T_EIND - nuT; };   // tik = door naar het eind
   requestAnimationFrame(() => back.classList.add("show"));
+  t0 = performance.now(); if(muziek) muziek.start();
   requestAnimationFrame(frame);
   window.__reis = {zetTijd: sec => { stil = sec; }, door: () => { stil = null; }, duur: () => T_EIND + 4};
 }
 window.__reis = {open: k => openReis(k)};
+// ---- muziek bij "Jouw reis": rustig en hoopvol, door de app zelf gemaakt (Web Audio, geen bestanden) ----
+// Warme akkoorden in D groot (D, Bm, G, A) met galm, een zachte bas en losse pianotonen. Hoe verder de reis, hoe helderder
+// de klank (het filter gaat open, zoals de zon opkomt). Bij de mijlpaal: G, A en een lang D-akkoord met klokjes.
+// Moet beginnen vanuit een tik (anders mag de iPhone geen geluid maken): reisStart maakt hem meteen aan.
+// Aan/uit wordt onthouden (dagbeschouwing:reisGeluid).
+function reisMuziek(){
+  const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
+  let ctx; try{ ctx = new AC(); }catch(e){ return null; }
+  let gestopt = false;
+  const hervat = () => { if(gestopt) return; try{ const pr = ctx.resume(); if(pr && pr.catch) pr.catch(() => {}); }catch(e){} };   // na sluiten niets meer
+  hervat();
+  let aan = true; try{ aan = localStorage.getItem("dagbeschouwing:reisGeluid") !== "uit"; }catch(e){}
+  const VOL = .34;
+  const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  // galm: een kunstmatige zaal (ruis die langzaam uitsterft)
+  const conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 3.4), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for(let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch); for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+  conv.buffer = buf;
+  const nat = ctx.createGain(); nat.gain.value = .5; conv.connect(nat); nat.connect(master);
+  const droog = ctx.createGain(); droog.gain.value = .55; droog.connect(master);
+  const filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 650; filter.Q.value = .5; filter.connect(droog); filter.connect(conv);
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const pad = (m, t0, dur, vol) => {
+    [["triangle", -7], ["sine", 7], ["sawtooth", 0]].forEach(([type, det], i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = hz(m); o.detune.value = det;
+      const v = vol * (i === 2 ? .12 : 1);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + 1.4); g.gain.setValueAtTime(v, t0 + dur - .1); g.gain.linearRampToValueAtTime(0, t0 + dur + 1.6);
+      o.connect(g); g.connect(filter); o.start(t0); o.stop(t0 + dur + 1.7);
+    });
+  };
+  const piano = (m, t0, vol, lang) => {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain(), d = lang || 2.6;
+    o.type = "sine"; o2.type = "triangle"; o.frequency.value = hz(m); o2.frequency.value = hz(m) * 2.001; g2.gain.value = .16;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0006, t0 + d);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(droog); g.connect(conv);
+    o.start(t0); o2.start(t0); o.stop(t0 + d + .05); o2.stop(t0 + d + .05);
+  };
+  const bas = (m, t0, dur, vol) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .6); g.gain.setValueAtTime(vol, t0 + dur - .2); g.gain.linearRampToValueAtTime(0, t0 + dur + .8);
+    o.connect(g); g.connect(droog); o.start(t0); o.stop(t0 + dur + .9);
+  };
+  // D, Bm, G, A (I, vi, IV, V): open liggende akkoorden en wat bij elk akkoord mooi klinkt in de melodie
+  const AKK = [{pad: [57, 62, 66, 69], bas: 38, mel: [74, 76, 78, 81, 86]}, {pad: [54, 59, 62, 66], bas: 35, mel: [71, 74, 76, 78, 83]},
+               {pad: [55, 59, 62, 67], bas: 31, mel: [71, 74, 79, 81, 83]}, {pad: [57, 61, 64, 69], bas: 33, mel: [73, 76, 78, 81, 85]}];
+  const MAAT = 4.2;
+  // melodie: per maat een paar tonen op vaste plekken (steeds iets anders), zacht en ruim
+  const PATROON = [[0, 2], [.75, 1], [1.5, 3], [2.5, 2], [3.25, 4]];
+  let start = 0, maat = 0, timer = null, finale = false;
+  const plan = () => {
+    if(gestopt || finale) return;
+    while(start + maat * MAAT < ctx.currentTime + 2.5){
+      const t0 = start + maat * MAAT, a = AKK[maat % 4];
+      a.pad.forEach(m => pad(m, t0, MAAT, .05));
+      bas(a.bas, t0, MAAT, .11);
+      if(maat > 0) PATROON.forEach(([tel, idx], j) => { if((maat + j) % 3 !== 2) piano(a.mel[(idx + maat) % a.mel.length], t0 + tel * MAAT / 4, .06 + .02 * Math.sin(maat + j)); });
+      maat++;
+    }
+  };
+  const zetGeluid = () => { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(aan && !gestopt ? VOL : 0, t + (aan ? 1.8 : .4)); };
+  return {
+    get aan(){ return aan; },
+    start(){ if(gestopt) return; hervat(); start = ctx.currentTime + .15; maat = 0; finale = false; filter.frequency.setValueAtTime(650, ctx.currentTime); plan(); clearInterval(timer); timer = setInterval(plan, 400); zetGeluid(); },
+    voortgang(p){ if(!finale && !gestopt) filter.frequency.setTargetAtTime(650 + 2600 * p * p, ctx.currentTime, .8); },
+    finale(){
+      if(finale || gestopt) return; finale = true; clearInterval(timer);
+      const t0 = Math.max(ctx.currentTime + .05, start + maat * MAAT - MAAT * .5);   // sluit aan op de lopende maat
+      filter.frequency.setTargetAtTime(4200, ctx.currentTime, .6);
+      [[55, 59, 62, 67], [57, 61, 64, 69]].forEach((ak, i) => { ak.forEach(m => pad(m, t0 + i * 2.1, 2.1, .055)); bas(i ? 33 : 31, t0 + i * 2.1, 2.1, .12); });
+      const tD = t0 + 4.2;
+      [50, 57, 62, 66, 69, 74].forEach(m => pad(m, tD, 7.5, .05)); bas(38, tD, 7.5, .14);
+      [74, 78, 81, 86, 90, 93, 86, 90, 93, 98].forEach((m, i) => piano(m, tD + .1 + i * .19, .07 - i * .004, 3.6));   // klokjes
+      piano(62, tD, .1, 4);
+    },
+    zetAan(v){ aan = !!v; try{ localStorage.setItem("dagbeschouwing:reisGeluid", aan ? "aan" : "uit"); }catch(e){} if(gestopt) return; hervat(); zetGeluid(); },
+    stop(){ if(gestopt) return; gestopt = true; clearInterval(timer); const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + .6); setTimeout(() => { try{ const pr = ctx.close(); if(pr && pr.catch) pr.catch(() => {}); }catch(e){} }, 900); }
+  };
+}
+// knop rechtsboven naast het kruisje: geluid aan/uit
+function reisGeluidKnop(muziek){
+  if(!muziek) return null;
+  const b = el("button", "reisgeluid"); b.type = "button";
+  const zet = () => { const a = muziek.aan; b.setAttribute("aria-pressed", a ? "true" : "false"); b.setAttribute("aria-label", a ? vt("Muziek uitzetten", "Turn music off") : vt("Muziek aanzetten", "Turn music on"));
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>' + (a ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>') + '</svg>'; };
+  zet(); b.onclick = () => { muziek.zetAan(!muziek.aan); zet(); };
+  return b;
+}
