@@ -393,12 +393,13 @@ async function openReis3D(key, muziek){
   const teksten = [];
   geg.segmenten.forEach((seg, k) => {
     const a = tagZ(k), b = k < n - 1 ? tagZ(k + 1) : Z_END + 30, lijst = reisSegmentTeksten(seg, k);
-    lijst.forEach((tx, j) => { const n2 = el("div", "r3tekst r3" + tx.soort, tx.t); laag.appendChild(n2); teksten.push({z: a + (b - a) * (lijst.length === 1 ? .5 : .3 + j * .42), n: n2}); });
+    teksten.push({k, lijst});   // wanneer ze komen, wordt hieronder in de tijdlijn bepaald
   });
   titelSub.textContent = kies(REIS_TEKST.compliment, eigen.length + n);
 
   // ---- tijdlijn ----
-  const T_INTRO = 3.4, T_REIS = Math.max(16, Math.min(30, 7 + n * 2.6)), T_EIND = T_INTRO + T_REIS;
+  // per stuk tussen twee keytags ruim tijd voor twee rustige teksten (langere reis = langer filmpje; tik = door naar het eind)
+  const T_INTRO = 3.4, T_REIS = Math.max(18, Math.min(66, 4 + n * 8.4)), T_EIND = T_INTRO + T_REIS;
   const Z0 = 30, Z_STOP = Z_END + 13;
   const camZop = t => {
     if(t <= T_INTRO) return Z0;
@@ -407,6 +408,16 @@ async function openReis3D(key, muziek){
     const s2 = u < a ? v * u * u / (2 * a) : u < 1 - b ? v * (u - a / 2) : 1 - v * (1 - u) * (1 - u) / (2 * b);
     return Z0 + (Z_STOP - Z0) * s2;
   };
+  // op welk moment is de camera bij plek z? (camZop loopt alleen maar af, dus zoeken door halveren)
+  const tijdBij = z => { let a = T_INTRO, b = T_EIND; for(let i = 0; i < 40; i++){ const m = (a + b) / 2; if(camZop(m) > z) a = m; else b = m; } return (a + b) / 2; };
+  // teksten in tijdvakken: per stuk van de reis, na het passeren van de keytag; nooit twee tegelijk
+  const tekstVakken = [];
+  teksten.forEach(({k, lijst}) => {
+    const tA = Math.max(T_INTRO + .8, tijdBij(tagZ(k)) + .7), tB = (k < n - 1 ? tijdBij(tagZ(k + 1)) : T_EIND) - .3;
+    const duur = tB - tA; if(duur < 2.6) return;
+    const keuze = duur >= 7.2 ? lijst : lijst.slice(0, 1), vak = duur / keuze.length;
+    keuze.forEach((tx, j) => { const n2 = el("div", "r3tekst r3" + tx.soort, tx.t); laag.appendChild(n2); tekstVakken.push({n: n2, van: tA + j * vak, lang: Math.min(vak - .35, 4.6)}); });
+  });
   const kleurStops = [[0, [4, 7, 22], [26, 30, 64], [8, 10, 20], [255, 140, 90]], [.5, [12, 18, 60], [92, 62, 112], [20, 18, 34], [255, 120, 80]],
     [.82, [36, 58, 124], [238, 140, 96], [40, 32, 46], [255, 150, 90]], [1, [58, 104, 176], [255, 196, 140], [70, 60, 64], [255, 196, 130]]];
   const kleurOp = p => { let i = 0; while(i < kleurStops.length - 2 && p > kleurStops[i + 1][0]) i++; const a = kleurStops[i], b = kleurStops[i + 1], f = sm(a[0], b[0], p);
@@ -466,13 +477,14 @@ async function openReis3D(key, muziek){
       else o.lab.style.opacity = "0";
     });
     // zwevende teksten: komen op je af als je hun plek nadert
-    teksten.forEach(tx => {
-      const afst = cz - tx.z, a = sm(70, 46, afst) * (1 - sm(14, 4, afst)) * sm(T_INTRO - .2, T_INTRO + 1.2, t);   // niet tijdens de intro
-      if(a < .01){ tx.n.style.opacity = "0"; return; }
-      const nb2 = sm(70, 6, afst);
+    // teksten: één tegelijk, rustig in beeld (vervagen naar scherp), blijven staan, en zacht omhoog weg
+    tekstVakken.forEach(tx => {
+      const u = t - tx.van;
+      if(u < 0 || u > tx.lang){ if(tx.n.style.opacity !== "0") tx.n.style.opacity = "0"; return; }
+      const inn = sm(0, .9, u), uit = sm(tx.lang - .8, tx.lang, u), a = inn * (1 - uit);
       tx.n.style.opacity = a.toFixed(3);
-      tx.n.style.transform = "translate(-50%,-50%) translateY(" + Math.round((1 - nb2) * 60 - nb2 * 30) + "px) scale(" + (.82 + nb2 * .3).toFixed(3) + ")";
-      tx.n.style.filter = "blur(" + ((1 - Math.min(1, a * 1.4)) * 6).toFixed(1) + "px)";
+      tx.n.style.transform = "translate(-50%,-50%) translateY(" + Math.round((1 - inn) * 26 - uit * 22) + "px) scale(" + (.95 + .05 * inn).toFixed(3) + ")";
+      tx.n.style.filter = "blur(" + ((1 - inn + uit) * 5).toFixed(1) + "px)";
     });
     // de nieuwe keytag: lichtpunt aan de horizon, aan het eind stralen, vonken en de titel
     const naE = sm(0, 1.4, eindT);
@@ -525,7 +537,7 @@ async function openReis3D(key, muziek){
   opruimen = () => { renderer.dispose(); [rtBeeld, rtA, rtB].forEach(r => r.dispose()); scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); };
   opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; eindKnal = false; muziekEind = false; if(muziek) muziek.start(); klaarGezet = false; tagObj.forEach(o => o.voorbij = false); vLeven.fill(0); knoppen.classList.remove("toon"); hint.classList.remove("weg"); };
   cv.addEventListener("click", () => { const nuT = (performance.now() - t0) / 1000 + sprong; if(nuT < T_EIND) sprong += T_EIND - nuT; });
-  window.__reis3d = {zetTijd: sec => { stil = sec; }, door: () => { stil = null; }, duur: () => T_EIND + 4};
+  window.__reis3d = {zetTijd: sec => { stil = sec; }, door: () => { stil = null; }, duur: () => T_EIND + 4, vakken: () => tekstVakken.map(v => [+v.van.toFixed(1), +v.lang.toFixed(1), v.n.textContent])};
   t0 = performance.now(); if(muziek) muziek.start();
   requestAnimationFrame(frame);
 }
