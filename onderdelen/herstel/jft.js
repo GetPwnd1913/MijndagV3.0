@@ -226,6 +226,16 @@ function renderJft(){
   $("jftToggle").classList.toggle("hidden", !e);
   $("jftToggle").textContent = jftOpen ? vt("Tekst inklappen", "Collapse text") : vt("Lees de tekst", "Read the text");
   $("jftToggle").setAttribute("aria-expanded", jftOpen ? "true" : "false"); $("jftToggle").setAttribute("aria-controls", "jftBody");
+  // voorlezen (voorlezen.js): titel, citaat en de tekst, in de taal van de tekst
+  const vl = $("jftVoorlees");
+  const vlSleutel = (keuze.taal || "") + key + (e ? "1" : "0") + (isEn() ? "en" : "nl");
+  if(vl && typeof voorleesKnop === "function" && vl.dataset.sleutel !== vlSleutel){   // zelfde tekst (bv. alleen open-/dichtklappen): knop laten staan, voorlezen gaat door
+    vl.dataset.sleutel = vlSleutel;
+    if(voorleesNu && vl.contains(voorleesNu)) voorleesStop();   // andere dag gekozen: niet doorlezen
+    vl.innerHTML = "";
+    const k = e ? voorleesKnop(() => [e.title + ".", e.quote || "", e.bron ? e.bron + "." : ""].concat(e.paras).filter(Boolean).join(" "), () => keuze.taal) : null;
+    if(k) vl.appendChild(k);
+  }
 }
 $("jftToggle").onclick = () => { jftOpen = !jftOpen; renderJft(); };
 const jftGo = n => { jftShift = Math.min(0, n); renderJft(); };

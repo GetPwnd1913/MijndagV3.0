@@ -5,6 +5,7 @@ function menuModusTekst(){ $("menuModusTx").textContent = vt("Weergave: ", "Appe
 function openMenu(){ menuModusTekst(); const d = daysClean(todayKey()); $("drawerSub").textContent = d === null ? vt("Dagbeschouwing", "Daily reflection") : aantal(d, "dag", "dagen", "day", "days") + " clean"; $("drawer").classList.add("open"); $("drawerBg").classList.add("show"); }
 function closeMenu(){ $("drawer").classList.remove("open"); $("drawerBg").classList.remove("show"); }
 function showView(v){
+  if(typeof voorleesStop === "function") voorleesStop();   // voorlezen stopt bij een ander scherm (voorlezen.js)
   // richting van de overgang: dieper de app in = van rechts, terug naar het beginscherm = van links (app.css, "Vloeiende overgangen")
   const vorig = document.body.dataset.scherm || "", richting = v === "home" ? "terug" : vorig === v ? "" : "heen";
   Object.keys(VIEWS).forEach(k => $("view-"+k).classList.toggle("hidden", k !== v));
