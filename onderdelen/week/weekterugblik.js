@@ -87,6 +87,7 @@ async function renderReview(){
   tiles.appendChild(tile(avg !== null ? nl1(avg) : "–", vt("gemiddeld cijfer", "average score")));
   c1.appendChild(tiles);
   box.appendChild(c1);
+  const slaapKaartWeek = wbSlaapKaart(wk, map, tk); if(slaapKaartWeek) box.appendChild(slaapKaartWeek);
 
   // mijlpaal
   if(settings.since){
@@ -160,4 +161,47 @@ async function renderReview(){
     }
     box.appendChild(c);
   }
+}
+
+// ---- Mijn slaap: per nacht een maantje in de kleur van de nachtrust (slaap.js / ochtendmoment), plus een paar tellers ----
+// Geen "uren geslapen": wie 's nachts wakker lag, sliep minder dan de tijd tussen naar bed en opstaan.
+function wbSlaapKaart(wk, map, tk){
+  const nachten = [];
+  for(let i = 0; i < 7; i++){ const k = addDaysKey(wk, i), e = map[k]; nachten.push({k, e, kw: k <= tk && e ? slaapKwaliteit(e) : "", s: (k <= tk && e && e.slaap) || {}}); }
+  const met = nachten.filter(n => n.kw || n.s.bed || n.s.wakker);
+  if(!met.length) return null;
+  const c = el("div", "card");
+  const kop = el("div", "qtitle withic"); const ic = el("span", "slaapic klein"); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+  kop.appendChild(ic); kop.appendChild(document.createTextNode(vt("Mijn slaap", "My sleep"))); c.appendChild(kop);
+  const metKw = nachten.filter(n => n.kw), goed = metKw.filter(n => n.kw === "goed").length, slecht = metKw.filter(n => n.kw === "slecht").length;
+  if(metKw.length){
+    const zin = note(vt("Je sliep " + goed + " van de " + metKw.length + (metKw.length === 1 ? " nacht" : " nachten") + " goed.", "You slept well " + goed + " of " + metKw.length + (metKw.length === 1 ? " night." : " nights.")));
+    zin.style.cssText = "margin-top:6px;font-size:calc(16px*var(--ts));color:var(--ink)"; c.appendChild(zin);
+  }
+  const rij = el("div", "slaapweek");
+  const wdn = isEn() ? ["Mo","Tu","We","Th","Fr","Sa","Su"] : ["ma","di","wo","do","vr","za","zo"];
+  nachten.forEach((n, i) => {
+    const kw = SLAAP_KWAL.find(x => x[0] === n.kw), wk2 = SLAAP_WAKKER.find(x => x[0] === n.s.wakker);
+    const d = el("div", "sw" + (n.k > tk ? " fut" : "")); d.dataset.kw = n.kw || "leeg";
+    const maan = el("span", "swmaan"); maan.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    d.appendChild(maan); d.appendChild(el("span", "swdag", wdn[i]));
+    if(wk2) d.appendChild(el("span", "swwakker", wk2[0] === "0" ? "–" : wk2[0] === "3+" ? "3+" : wk2[0] + "×"));
+    d.setAttribute("aria-label", longDay(n.k) + ": " + (kw ? vt(kw[1], kw[2]).toLowerCase() : vt("niet ingevuld", "not filled in")) + (wk2 ? ", " + (wk2[0] === "0" ? vt("niet wakker geworden", "did not wake up") : vt(wk2[1] + " wakker", "woke " + wk2[2].toLowerCase())) : ""));
+    d.setAttribute("role", "img");
+    rij.appendChild(d);
+  });
+  c.appendChild(rij);
+  const leg = el("div", "swlegenda");
+  [["goed", vt("goed", "well")], ["matig", vt("matig", "so-so")], ["slecht", vt("slecht", "badly")]].forEach(([k, t]) => { const l = el("span"); l.dataset.kw = k; l.appendChild(el("i")); l.appendChild(document.createTextNode(t)); leg.appendChild(l); });
+  if(nachten.some(n => n.s.wakker)) leg.appendChild(el("span", "swuitleg", vt("2× = keer wakker", "2× = times woken")));
+  c.appendChild(leg);
+  // gemiddeld naar bed (tijden na middernacht tellen als laat, niet als vroeg)
+  const bedMin = met.map(n => n.s.bed).filter(b => /^\d\d:\d\d$/.test(b || "")).map(b => { let m = +b.slice(0, 2) * 60 + +b.slice(3, 5); if(m < 12 * 60) m += 1440; return m; });
+  const gemBed = bedMin.length ? Math.round(bedMin.reduce((a, b) => a + b, 0) / bedMin.length / 5) * 5 % 1440 : null;
+  const tiles = el("div", "tiles drie");
+  tiles.appendChild(tile(metKw.length ? goed + "/" + metKw.length : "–", vt("nachten goed", "good nights")));
+  tiles.appendChild(tile(String(slecht), slecht === 1 ? vt("nacht slecht", "bad night") : vt("nachten slecht", "bad nights")));
+  tiles.appendChild(tile(gemBed !== null ? String(Math.floor(gemBed / 60)).padStart(2, "0") + ":" + String(gemBed % 60).padStart(2, "0") : "–", vt("gemiddeld naar bed", "average bedtime")));
+  c.appendChild(tiles);
+  return c;
 }

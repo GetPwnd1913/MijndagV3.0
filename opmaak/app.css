@@ -2089,6 +2089,26 @@
   .slaapveld input{min-height:46px;padding:8px 12px;border-radius:var(--hoek-m,14px);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-tekst);color-scheme:light dark}
   .slaapuren{margin-top:8px;font-size:var(--fs-klein);font-weight:700;color:var(--accent);min-height:1em}
   .slaapscale{margin-top:6px}
+  /* Weekterugblik: Mijn slaap (weekterugblik.js, wbSlaapKaart) */
+  .slaapic.klein{width:30px;height:30px}
+  .slaapic.klein svg{width:17px;height:17px}
+  .qtitle.withic .slaapic{margin-right:2px}
+  .slaapweek{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--ruimte-1);margin:var(--ruimte-4) 0 4px}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:calc(12.5px*var(--ts))}
+  .sw{--maan:var(--line)}
+  .sw[data-kw="goed"]{--maan:var(--tv-groen)} .sw[data-kw="matig"]{--maan:var(--tv-oranje)} .sw[data-kw="slecht"]{--maan:var(--tv-rood)}
+  .swmaan{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--maan) 16%,transparent);color:var(--maan)}
+  .sw[data-kw="leeg"] .swmaan{background:transparent;border:1.5px dashed var(--line)}
+  .swmaan svg{width:21px;height:21px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+  .sw[data-kw="leeg"] .swmaan svg{fill:none;opacity:.5}
+  .sw.fut{opacity:.45}
+  .tiles.drie{grid-template-columns:repeat(3,1fr)}
+  .tiles.drie .tile b{font-size:calc(24px*var(--ts))}
+  .swwakker{font-size:var(--fs-bijschrift);font-weight:700;color:var(--ink);line-height:1}
+  .swlegenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:var(--fs-bijschrift);color:var(--muted)}
+  .swlegenda span{display:inline-flex;align-items:center;gap:5px}
+  .swlegenda i{width:10px;height:10px;border-radius:50%;background:var(--maan)}
+  .swlegenda [data-kw="goed"]{--maan:var(--tv-groen)} .swlegenda [data-kw="matig"]{--maan:var(--tv-oranje)} .swlegenda [data-kw="slecht"]{--maan:var(--tv-rood)}
   .card.trilt{animation:trilt .5s}
   @keyframes trilt{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
   @media (prefers-reduced-motion:reduce){.card.trilt{animation:none}}
