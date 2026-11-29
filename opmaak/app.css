@@ -2122,6 +2122,7 @@
   .bkknoppen{display:flex;gap:var(--ruimte-2)}
   .bkknoppen button{flex:1;min-height:48px}
   .bekijkknop{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .wdafspraak{margin-top:8px;min-height:44px;font-size:var(--fs-tekst)}
   /* herinnering bovenaan de dagbeschouwing (exporteren.js, renderDbWeekHerinnering): woensdag- en zondagavond */
   .dbweekherinnering{display:flex;align-items:center;gap:var(--ruimte-3);margin:0 0 var(--ruimte-4);padding:14px 14px 14px 16px;border-radius:var(--hoek-l,18px);
     background:var(--warm-knop);color:var(--op-warm);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--warm-knop) 80%,#000)}

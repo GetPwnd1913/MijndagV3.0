@@ -1,6 +1,6 @@
 // © 2026 Roy van Dalem. Alle rechten voorbehouden.
 // ---------- voor mijn 1-op-1 ----------
-// settings.talk = [{id, text, added, done, prio?, goal?, alsDoel?}]; settings.talkNext = "YYYY-MM-DD" (datum van de volgende 1-op-1)
+// settings.talk = [{id, text, added, done, prio?, goal?, alsDoel?, afspraak?}] (afspraak = wat we afspraken, bij een besproken punt); settings.talkNext = "YYYY-MM-DD" (datum van de volgende 1-op-1)
 let talkShowDone = false, talkTab = "doel";
 const dayMonth = k => parseKey(k).toLocaleDateString(locale(), {day:"numeric", month:"long"});
 const TALK_VOORBEELDEN = [["Hoe het ging met mijn weekdoel", "How my weekly goal went"], ["Een moment dat ik trek had", "A moment I had cravings"],
@@ -178,6 +178,12 @@ function talkRow(t){
       acts.appendChild(wd);
     }
     tx.appendChild(acts);
+  } else {
+    // besproken: kort opschrijven wat er is afgesproken (komt in de samenvatting onder "Vorige keer besproken")
+    const af = el("input", "sosinp wdafspraak"); af.value = t.afspraak || "";
+    af.placeholder = vt("Wat spraken we af? (hoeft niet)", "What did we agree? (optional)"); af.setAttribute("aria-label", vt("Wat spraken we af?", "What did we agree?"));
+    af.onchange = async () => { t.afspraak = af.value.trim(); await saveSettingsNow(); };
+    tx.appendChild(af);
   }
   row.appendChild(tx);
   const del = el("button", "xbtn"); del.appendChild(icon("x", 16)); del.type = "button"; del.setAttribute("aria-label", vt("Punt wissen", "Delete point"));

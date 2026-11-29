@@ -38,8 +38,8 @@ function talkSamenvattingPdf(){
     T(kopRegel, M, H - 32, 8.5, "F1", MUT); hline(M, M + CW, H - 40, LINE); y = H - 60;
   };
   const ruimte = h => { if(y - h < BOTTOM) newPage(false); };
-  const sectie = (titel, sub) => {
-    ruimte(60); y -= 8;
+  const sectie = (titel, sub, nodig) => {   // nodig = ruimte voor het kopje plus het begin van de inhoud (kopje nooit los onderaan)
+    ruimte(nodig || 70); y -= 8;
     rrect(M, y - 22, 4, 18, 2, TH.rgb);
     T(titel, M + 12, y - 16, 13, "F2", INK);
     if(sub) T(sub, M + 12 + textW(cp1252(titel), 13, true) + 10, y - 16, 9, "F1", MUT);
@@ -151,6 +151,26 @@ function talkSamenvattingPdf(){
     y -= 4;
   }
 
+  // ---- vorige keer besproken: punten die ik de afgelopen twee weken heb afgevinkt, met de afspraak en het weekdoel ----
+  const besproken = (settings.talk || []).filter(t => t.done && t.done >= addDaysKey(van, -14) && t.done <= tot).sort((a, b) => a.done < b.done ? -1 : 1);
+  if(besproken.length){
+    sectie(vt("Vorige keer besproken", "Discussed last time"), null, 90);
+    const doelVan = t => { let g = null; for(let k = mondayOf(t.done); k <= tot; k = addDaysKey(k, 7)){ const x = weekData(k).goals.find(z => z.text === t.text); if(x) g = x; } return g; };
+    besproken.forEach(t => {
+      const regels = wrap(t.text, 10.5, true, CW - 26), extra = [];
+      if((t.afspraak || "").trim()) extra.push([vt("Afspraak: ", "Agreed: "), t.afspraak.trim(), INK]);
+      if(t.alsDoel){ const g = doelVan(t); extra.push([vt("Weekdoel: ", "Weekly goal: "), g && g.done ? vt("gelukt", "done") : vt("nog niet gelukt", "not done yet"), g && g.done ? ZK.groen : ZK.oranje]); }
+      const ex = extra.map(([k, v, c]) => [k, wrap(k + v, 9.5, false, CW - 26), c]);
+      const h = regels.length * 14 + ex.reduce((s, e) => s + e[1].length * 13, 0) + 4;
+      ruimte(h + 6);
+      { const cx = M + 9, cy = y - 7; circle(cx, cy, 9, ZK.groen); ops.push("1 1 1 RG 1.8 w 1 J 1 j " + f(cx - 4) + " " + f(cy) + " m " + f(cx - 1) + " " + f(cy - 3) + " l " + f(cx + 4) + " " + f(cy + 3) + " l S"); }   // vinkje (✓ zit niet in het PDF-lettertype)
+      regels.forEach((r, j) => txt(r, M + 26, y - 11 - j * 14, 10.5, "F2", INK));
+      let yy = y - regels.length * 14;
+      ex.forEach(([k, ls, c]) => ls.forEach((l, li) => { if(li === 0){ const kb = cp1252(k); txt(kb, M + 26, yy - 10, 9.5, "F2", MUT); txt(l.slice(kb.length), M + 26 + textW(kb, 9.5, true), yy - 10, 9.5, "F1", c); } else txt(l, M + 26, yy - 10, 9.5, "F1", c); yy -= 13; }));
+      y -= h + 6;
+    });
+  }
+
   // ---- wat ik wil bespreken ----
   const open = (settings.talk || []).filter(t => !t.done).sort((a, b) => (b.prio ? 1 : 0) - (a.prio ? 1 : 0));
   sectie(vt("Wat ik wil bespreken", "What I want to discuss"));
@@ -167,7 +187,7 @@ function talkSamenvattingPdf(){
   // ---- moeilijke momenten: alleen de zware dagen, met een paar zinnen uit wat ik die dag schreef ----
   const zwaar = ing.filter(e => hadIt(e, "q5") || hadIt(e, "q6") || hadIt(e, "q3") || (patCijfer(e) != null && patCijfer(e) <= 5) || kl[e.date] === "rood");
   if(zwaar.length){
-    sectie(vt("Moeilijke momenten", "Difficult moments"), vt("uit mijn dagbeschouwingen", "from my daily reflections"));
+    sectie(vt("Moeilijke momenten", "Difficult moments"), vt("uit mijn dagbeschouwingen", "from my daily reflections"), 150);
     zwaar.forEach(e => {
       const n = patCijfer(e), lab = [];
       if(hadIt(e, "q5")) lab.push(vt("trek", "cravings") + (patSterkte(e) ? " " + patSterkte(e) + "/10" : ""));
@@ -245,12 +265,11 @@ function talkSamenvattingPdf(){
   }
 
   // ---- de week in beeld: tabel ----
-  sectie(vt("De week in beeld", "The week at a glance"));
+  sectie(vt("De week in beeld", "The week at a glance"), null, 24 * 8 + 50);
   {
     const kol = [[vt("Dag", "Day"), 86], [vt("Cijfer", "Score"), 46], [vt("Slaap", "Sleep"), 92], [vt("Stoplicht", "Light"), 64], [vt("Trek", "Cravings"), 56], [vt("Triggers", "Triggers"), 56], [vt("Meeting", "Meeting"), 0]];
     kol[kol.length - 1][1] = CW - kol.slice(0, -1).reduce((s, k) => s + k[1], 0);
     const rh = 24;
-    ruimte(rh * 8 + 10);
     rrect(M, y - rh, CW, rh, 6, TH.soft);
     let x = M; kol.forEach(([t, w]) => { T(t, x + 8, y - 16, 8.5, "F2", MUT); x += w; });
     y -= rh;
@@ -278,7 +297,7 @@ function talkSamenvattingPdf(){
   const weken = dagen.map(mondayOf).filter((w, i, a) => a.indexOf(w) === i), doelen = [], terug = [];
   weken.forEach(w => { const d = weekData(w); d.goals.forEach(g => { const o = doelen.find(x => x.text === g.text); if(!o) doelen.push(Object.assign({}, g)); else if(g.done) o.done = g.done; }); if(d.reflect && (d.reflect.how || (d.reflect.text || "").trim())) terug.push(d.reflect); });
   if(doelen.length){
-    sectie(vt("Weekdoelen", "Weekly goals"), doelen.filter(g => g.done).length + vt(" van ", " of ") + doelen.length + vt(" gelukt", " done"));
+    sectie(vt("Weekdoelen", "Weekly goals"), doelen.filter(g => g.done).length + vt(" van ", " of ") + doelen.length + vt(" gelukt", " done"), 90);
     doelen.forEach(g => {
       const regels = wrap(g.text, 10.5, true, CW - 110), extra = g.stuck && g.stuck.trim() ? wrap(vt("Loop ik tegenaan: ", "Stuck on: ") + g.stuck.trim(), 9.5, false, CW - 110) : [];
       const h = regels.length * 14 + extra.length * 13 + 14;
