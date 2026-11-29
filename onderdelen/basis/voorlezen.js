@@ -6,9 +6,12 @@
 // Zonder spraak op het toestel komt er geen knop.
 const voorleesKan = () => typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
 let voorleesNu = null;   // de knop die nu voorleest
+let voorleesRonde = 0;   // telt op bij elke start/stop, zodat een oude reeks niet doorloopt
 function voorleesStop(){
   if(!voorleesKan()) return;
-  try{ speechSynthesis.cancel(); }catch(e){}
+  voorleesRonde++;
+  // alleen afbreken als er echt iets loopt: op de iPhone wordt voorlezen vlak na cancel() anders genegeerd
+  try{ if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); }catch(e){}
   if(voorleesNu){ const k = voorleesNu; voorleesNu = null; k._zet(false); }
 }
 function voorleesStem(taal){
@@ -36,18 +39,34 @@ function voorleesKnop(tekst, taal, label){
   b._zet(false);
   b.onclick = () => {
     if(voorleesNu === b){ voorleesStop(); return; }
-    voorleesStop();
-    const delen = voorleesStukjes(tekst()), lang = taal() === "en" ? "en" : "nl", stem = voorleesStem(lang);
+    if(voorleesNu) voorleesStop();
+    const delen = voorleesStukjes(tekst()), lang = taal() === "en" ? "en" : "nl";
     if(!delen.length) return;
+    const ronde = ++voorleesRonde; let gestart = false;
     voorleesNu = b; b._zet(true);
-    delen.forEach((d, i) => {
-      const u = new SpeechSynthesisUtterance(d);
-      u.lang = lang === "en" ? "en-GB" : "nl-NL"; if(stem) u.voice = stem;
+    const klaar = () => { if(voorleesNu === b && ronde === voorleesRonde){ voorleesNu = null; b._zet(false); } };
+    // één stukje tegelijk; het volgende pas als het vorige klaar is (de iPhone stopt soms na het eerste van een lange rij)
+    const zeg = i => {
+      if(ronde !== voorleesRonde) return;
+      if(i >= delen.length){ klaar(); return; }
+      const u = new SpeechSynthesisUtterance(delen[i]);
+      // alleen de taal: de iPhone kiest dan zelf de stem die je in Instellingen hebt (een zelf gekozen stem kan stil blijven)
+      u.lang = lang === "en" ? "en-GB" : "nl-NL";
+      if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) || !("ontouchend" in document)){ const stem = voorleesStem(lang); if(stem) u.voice = stem; }
       u.rate = .92; u.pitch = 1;
-      if(i === delen.length - 1) u.onend = () => { if(voorleesNu === b){ voorleesNu = null; b._zet(false); } };
-      u.onerror = () => { if(voorleesNu === b){ voorleesNu = null; b._zet(false); } };
+      u.onstart = () => { gestart = true; };
+      u.onend = () => zeg(i + 1);
+      u.onerror = ev => { if(ev && (ev.error === "interrupted" || ev.error === "canceled")) return; klaar(); };
+      try{ speechSynthesis.resume(); }catch(e){}
       speechSynthesis.speak(u);
-    });
+    };
+    zeg(0);   // direct in de tik: de iPhone wil dat het voorlezen begint vanuit je tik
+    // niets te horen na een paar seconden: meestal staat de iPhone op stil
+    setTimeout(() => {
+      if(ronde !== voorleesRonde || gestart || speechSynthesis.speaking) return;
+      voorleesStop();
+      toast(vt("Voorlezen lukt niet. Staat je telefoon op stil? Zet het geluid aan en probeer het opnieuw.", "Reading aloud does not work. Is your phone on silent? Turn the sound on and try again."), true);
+    }, 3000);
   };
   return b;
 }
