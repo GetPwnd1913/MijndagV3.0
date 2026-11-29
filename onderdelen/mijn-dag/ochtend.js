@@ -271,7 +271,7 @@ function ochtendAutomatisch(){
   const kijk = () => {
     ochAutoWacht = null;
     if(ochWeggeklikt || $("ochtendScherm") || !ochtendNodig()) return;
-    const bezig = !ochOpstartKlaar || $("splash") || (typeof nieuwWacht !== "undefined" && nieuwWacht) || $("vergrendel") || document.querySelector(".dlgback, .overlay.show, .card.fs, .ktshow, .feestbanier, .wegspoor, #drawer.open") ||
+    const bezig = !ochOpstartKlaar || $("splash") || $("reisFilm") || (typeof nieuwWacht !== "undefined" && nieuwWacht) || $("vergrendel") || document.querySelector(".dlgback, .overlay.show, .card.fs, .ktshow, .feestbanier, .wegspoor, #drawer.open") ||
       (typeof mpOpen !== "undefined" && mpOpen) || (typeof wegMomentBezig !== "undefined" && wegMomentBezig) || (typeof wegBezig !== "undefined" && wegBezig) ||
       (typeof ktShowNu !== "undefined" && ktShowNu) || (typeof wegFeestOpKomst === "function" && wegFeestOpKomst()) || (typeof nieuwOpen !== "undefined" && nieuwOpen);
     if(bezig){ rustig = 0; if(n++ < 1500) ochAutoWacht = setTimeout(kijk, 400); return; }

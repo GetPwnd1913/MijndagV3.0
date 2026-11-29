@@ -97,6 +97,11 @@ async function openMijlpaal(key, vanTag){
   held.appendChild(tagEl);
   const h = el("div", "mptitel", mpTitel(s)); held.appendChild(h);
   const datum = note(vt("Behaald op ", "Achieved on ") + shortDate(key)); datum.style.cssText = "margin-top:4px;font-size:calc(14px*var(--ts))"; held.appendChild(datum);
+  if(typeof openReis === "function" && key !== since){   // reis.js: filmpje van je reis naar deze mijlpaal
+    const rk = el("button", "primary reisknop"); rk.type = "button";
+    rk.appendChild(el("span", "reisplay", "▶")); rk.appendChild(document.createTextNode(vt("Bekijk je reis", "Watch your journey")));
+    rk.onclick = () => (typeof reisStart === "function" ? reisStart : openReis)(key); held.appendChild(rk);
+  }
   if(typeof openDeelkaart === "function"){   // deelkaart.js: mooie kaart om te delen
     const dl = el("button", "primary dkknop", vt("Deel je mijlpaal", "Share your milestone")); dl.type = "button";
     dl.onclick = () => openDeelkaart(key); held.appendChild(dl);
@@ -137,7 +142,13 @@ async function openMijlpaal(key, vanTag){
   document.body.appendChild(back); document.body.style.overflow = "hidden";
   // vanaf Jouw weg: eerst de show (keytag vliegt naar het midden, knal), dan verschijnt deze pagina en landt de keytag hier
   const groot = tag && tagEl.querySelector("svg"), vliegt = !!(vanTag && groot && !KT_RUSTIG());
-  const toon = () => { back.style.opacity = "1"; ok.focus({preventScroll: true}); };
+  const toon = () => { back.style.opacity = "1"; ok.focus({preventScroll: true}); reisVanzelf(); };
+  // een nieuwe mijlpaal (deze week behaald) die je nog niet als filmpje zag: na de landing één keer vanzelf
+  const reisVanzelf = () => {
+    let gezien = true; try{ gezien = !!localStorage.getItem("dagbeschouwing:reis:" + key); }catch(e){}
+    if(gezien || key === since || typeof openReis !== "function" || key < addDaysKey(todayKey(), -6) || key > todayKey()) return;
+    setTimeout(() => { if(mpOpen === back && !document.getElementById("reisFilm")) (typeof reisStart === "function" ? reisStart : openReis)(key); }, 2600);
+  };
   if(vliegt){ back.style.transition = "opacity .6s ease"; requestAnimationFrame(() => ktVlucht(vanTag, groot, tag.c, toon, () => ktConfetti(held, tagEl.firstChild, true))); }
   else { requestAnimationFrame(toon); setTimeout(() => ktConfetti(held, tagEl.firstChild, true), 350); }   // zachte gloed; niet bij "minder beweging"
 
