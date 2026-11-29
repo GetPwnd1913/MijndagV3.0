@@ -46,6 +46,9 @@ function openSummary(e, fromHistory){
     $("sumNote").parentNode.insertBefore(dn, $("sumNote"));
     $("sumNote").classList.add("hidden");
   }
+  // dag bewaren met een ster (geschiedenis.js)
+  const os = $("sumSter"); if(os) os.remove();
+  if(typeof sterKnop === "function" && hasContent(e)){ const sk = sterKnop(e, true, () => { if(typeof renderHistory === "function" && !$("view-hist").classList.contains("hidden")) renderHistory(); }); sk.id = "sumSter"; $("sumText").parentNode.insertBefore(sk, $("sumText")); }
   $("copyMsg").textContent = "";
   const mr = $("mailRow"); mr.innerHTML = "";
   if(settings.mail){

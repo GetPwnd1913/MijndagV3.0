@@ -2127,6 +2127,15 @@
   .voorleesknop{min-height:44px;display:inline-flex;align-items:center;gap:4px}
   .voorleesknop.aan{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
   #jftVoorlees:empty{display:none}
+  /* dag bewaren met een ster (geschiedenis.js) */
+  .sterknop{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:var(--hoek-rond);font:inherit;padding:0}
+  .sterknop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+  .sterknop.aan{color:#e3a51f}
+  .sterknop.aan svg{fill:currentColor}
+  .sterknop.mettekst{margin:4px 0 10px;padding:6px 14px 6px 10px;border:1.5px solid var(--line);font-size:var(--fs-tekst);font-weight:650;color:var(--ink)}
+  .sterknop.mettekst.aan{border-color:#e3a51f;background:color-mix(in srgb,#e3a51f 14%,transparent)}
+  .sterknop.mettekst.aan svg{color:#e3a51f}
+  .histkeuze{margin-bottom:var(--ruimte-3)}
   /* herinnering bovenaan de dagbeschouwing (exporteren.js, renderDbWeekHerinnering): woensdag- en zondagavond */
   .dbweekherinnering{display:flex;align-items:center;gap:var(--ruimte-3);margin:0 0 var(--ruimte-4);padding:14px 14px 14px 16px;border-radius:var(--hoek-l,18px);
     background:var(--warm-knop);color:var(--op-warm);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--warm-knop) 80%,#000)}

@@ -12,6 +12,27 @@ async function allDays(){
   }
   return map;
 }
+// ---- een dag bewaren met een ster: entry.ster = 1 (in de dag zelf, dus ook in de back-up) ----
+let histAlleenSter = false;
+async function dagSterZet(e, aan){
+  if(typeof entry !== "undefined" && entry && e.date === entry.date){ if(aan) entry.ster = 1; else delete entry.ster; scheduleSave(); if(e !== entry){ if(aan) e.ster = 1; else delete e.ster; } return; }
+  if(aan) e.ster = 1; else delete e.ster;
+  e.updated = Date.now(); local.set("day:" + e.date, e);
+  if(col){ try{ await col.doc(e.date).set(JSON.parse(JSON.stringify(e))); }catch(err){} }
+}
+// sterknop: ☆ / ★ (zelf tekenen met een svg, zodat het overal hetzelfde is)
+function sterKnop(e, metTekst, naWissel){
+  const b = el("button", "sterknop" + (metTekst ? " mettekst" : "")); b.type = "button";
+  const zet = () => {
+    const aan = !!e.ster; b.classList.toggle("aan", aan); b.setAttribute("aria-pressed", aan ? "true" : "false");
+    b.setAttribute("aria-label", aan ? vt("Ster weghalen", "Remove star") : vt("Bewaar deze dag met een ster", "Keep this day with a star"));
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z"/></svg>';
+    if(metTekst) b.appendChild(el("span", null, aan ? vt("Bewaard met een ster", "Kept with a star") : vt("Bewaar met een ster", "Keep with a star")));
+  };
+  zet();
+  b.onclick = async ev => { ev.stopPropagation(); await dagSterZet(e, !e.ster); zet(); if(naWissel) naWissel(); toast(e.ster ? vt("Bewaard met een ster", "Kept with a star") : vt("Ster weggehaald", "Star removed")); };
+  return b;
+}
 const hasContent = e => e.cijfer || Object.values(e.answers||{}).some(a=>a.level||(a.text||"").trim());
 
 async function renderHistory(){
@@ -30,7 +51,17 @@ async function renderHistory(){
     .sort((a,b)=>a.date<b.date?1:-1);
   v.innerHTML = "";
   if(!list.length){ v.innerHTML = ""; v.appendChild(emptyState("book", vt("Nog geen eerdere dagen", "No earlier days yet"), vt("Na je eerste dagbeschouwing verschijnt die hier. Je kunt elke dag terugkijken en opnieuw versturen.", "After your first daily reflection it will appear here. You can look back at every day and send it again."))); return; }
-  list.forEach(e=>{
+  // keuze: alle dagen of alleen de dagen met een ster
+  const nSter = list.filter(e => e.ster).length;
+  const keuze = el("div", "dwkeuze histkeuze"); keuze.setAttribute("role", "group"); keuze.setAttribute("aria-label", vt("Welke dagen", "Which days"));
+  [[false, vt("Alle dagen", "All days")], [true, "★ " + vt("Met ster", "Starred") + " (" + nSter + ")"]].forEach(([w, t]) => {
+    const b = el("button", histAlleenSter === w ? "on" : null, t); b.type = "button"; b.setAttribute("aria-pressed", histAlleenSter === w ? "true" : "false");
+    b.onclick = () => { histAlleenSter = w; renderHistory(); }; keuze.appendChild(b);
+  });
+  v.appendChild(keuze);
+  const toon = histAlleenSter ? list.filter(e => e.ster) : list;
+  if(!toon.length){ const n = note(vt("Nog geen dagen met een ster. Tik op het sterretje bij een dag om hem te bewaren.", "No starred days yet. Tap the star next to a day to keep it.")); n.style.cssText = "margin:12px 4px;font-size:var(--fs-tekst)"; v.appendChild(n); }
+  toon.forEach(e=>{
     const c=document.createElement("div"); c.className="card item";
     const first = ((e.answers&&e.answers.q1&&e.answers.q1.text)||"").trim();
     c.innerHTML='<div class="emo"></div><div style="flex:1;min-width:0"><div class="t"></div><div class="s"></div></div><div style="color:var(--muted);display:flex"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>';
@@ -44,6 +75,7 @@ async function renderHistory(){
       c.querySelector(".s").after(regel);
     }
     c.onclick = () => openSummary(e, true); toetsKlik(c);
+    c.insertBefore(sterKnop(e, false, () => { if(histAlleenSter) renderHistory(); else { const k = v.querySelector(".histkeuze button:last-child"); if(k) k.textContent = "★ " + vt("Met ster", "Starred") + " (" + list.filter(x => x.ster).length + ")"; } }), c.lastElementChild);
     v.appendChild(c);
   });
 }

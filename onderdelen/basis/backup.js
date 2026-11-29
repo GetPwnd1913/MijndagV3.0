@@ -41,6 +41,8 @@ $("backupFile").onchange = async ev => {
       if(cur && bkTeBewaren(cur) && (cur.updated||0) >= (e.updated||0)){ kept++; continue; }
       const clean = {date:e.date, answers:e.answers||{}, cijfer:e.cijfer||"", planDone:e.planDone||{}, updated:e.updated||Date.now()};
       if(e.ochtend) clean.ochtend = e.ochtend;   // ochtendmoment (alleen als het er is; oude back-ups hebben het niet)
+      if(e.slaap) clean.slaap = e.slaap;         // slaapblok (slaap.js)
+      if(e.ster) clean.ster = 1;                 // dag bewaard met een ster (geschiedenis.js)
       local.set("day:"+clean.date, clean);
       if(col){ try{ await col.doc(clean.date).set(clean); }catch(err){} }
       added++;
