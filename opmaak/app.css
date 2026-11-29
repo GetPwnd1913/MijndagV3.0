@@ -2103,6 +2103,15 @@
   .sw[data-kw="leeg"] .swmaan svg{fill:none;opacity:.5}
   .sw.fut{opacity:.45}
   .tiles.drie{grid-template-columns:repeat(3,1fr)}
+  /* herinnering bovenaan de dagbeschouwing (exporteren.js, renderDbWeekHerinnering): woensdag- en zondagavond */
+  .dbweekherinnering{display:flex;align-items:center;gap:var(--ruimte-3);margin:0 0 var(--ruimte-4);padding:14px 14px 14px 16px;border-radius:var(--hoek-l,18px);
+    background:var(--warm-knop);color:var(--op-warm);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--warm-knop) 80%,#000)}
+  .dbweekherinnering.hidden{display:none}
+  .dbwhic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--op-warm) 18%,transparent)}
+  .dbwhtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .dbwhtx b{font-size:var(--fs-tekst);font-weight:750;line-height:1.3}
+  .dbwhtx span{font-size:var(--fs-klein);opacity:.9}
+  .dbwhknop{flex:none;min-height:44px;padding:8px 14px;border-radius:var(--hoek-rond);border:0;background:var(--op-warm);color:var(--warm-knop);font:inherit;font-size:var(--fs-klein);font-weight:750;cursor:pointer}
   .tiles.drie .tile b{font-size:calc(24px*var(--ts))}
   .swwakker{font-size:var(--fs-bijschrift);font-weight:700;color:var(--ink);line-height:1}
   .swlegenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:var(--fs-bijschrift);color:var(--muted)}

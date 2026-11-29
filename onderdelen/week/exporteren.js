@@ -529,6 +529,7 @@ window.__wf = {wfDocParts, wfPdf, prefillUpd, wfFooterText, wfWeekInfo, wfFileNa
 
 // herinnering op Invullen
 function renderGreetingWf(){
+  renderDbWeekHerinnering();   // ook de herinnering bovenaan de dagbeschouwing (hieronder)
   const card = $("wfRemind"); if(!card) return;
   card.innerHTML = "";
   const now = new Date(), dow = now.getDay(), tk = todayKey(), wk = mondayOf(tk);
@@ -543,4 +544,29 @@ function renderGreetingWf(){
   const b = el("button", "linkbtn more", vt("Naar weekformulieren", "Go to weekly forms")); b.type = "button"; b.style.cssText = "margin-top:6px;font-weight:600";
   b.onclick = () => { wfWeek = wk; wfOpen = forms.length === 1 ? forms[0] : ""; showView("wf"); window.scrollTo(0, 0); };
   card.appendChild(b);
+}
+// herinnering bovenaan de dagbeschouwing: woensdag vanaf 18:00 de weekendvoorbespreking, zondag vanaf 18:00 de wekelijkse
+// update en weekplanning. Alleen op die avond zelf (en alleen als je vandaag bekijkt): de volgende dag is hij vanzelf weg.
+// Wat je die week al hebt verstuurd, staat er niet meer in.
+function renderDbWeekHerinnering(){
+  const box = $("dbWeekHerinnering"); if(!box) return;
+  const nu = typeof homeNu === "function" ? homeNu() : new Date(), dag = nu.getDay(), tk = todayKey(), wk = mondayOf(tk);
+  const sent = (wfData(wk).sent) || {};
+  let forms = [];
+  if(nu.getHours() >= 18 && curKey === tk){
+    if(dag === 3) forms = ["wv"].filter(x => !sent[x]);
+    else if(dag === 0) forms = ["upd", "plan"].filter(x => !sent[x]);
+  }
+  box.classList.toggle("hidden", !forms.length);
+  box.innerHTML = "";
+  if(!forms.length) return;
+  const naam = {wv: vt("weekendvoorbespreking", "weekend plan"), upd: vt("wekelijkse update", "weekly update"), plan: vt("weekplanning", "weekly planning")};
+  const ic = el("span", "dbwhic"); ic.appendChild(icon("calendar", 22)); box.appendChild(ic);
+  const tx = el("div", "dbwhtx");
+  tx.appendChild(el("b", null, vt("Vergeet je ", "Don't forget your ") + forms.map(f => naam[f]).join(vt(" en ", " and ")) + vt(" niet!", "!")));
+  tx.appendChild(el("span", null, dag === 3 ? vt("Het is woensdagavond.", "It's Wednesday evening.") : vt("Het is zondagavond.", "It's Sunday evening.")));
+  box.appendChild(tx);
+  const kn = el("button", "dbwhknop", vt("Invullen", "Fill in")); kn.type = "button";
+  kn.onclick = () => { wfWeek = wk; wfOpen = forms.length === 1 ? forms[0] : ""; showView("wf"); window.scrollTo(0, 0); };
+  box.appendChild(kn);
 }
