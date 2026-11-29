@@ -85,6 +85,9 @@ function talkVolgendeKaart(open){
   sv.appendChild(el("small", null, dayMonth(van) + " – " + dayMonth(tot)));
   sv.onclick = () => talkVerstuur();
   c.appendChild(sv);
+  const bk = bekijkKnop(() => { const [v2, t2] = talkPeriode(); bekijkBestand({titel: vt("Samenvatting 1-op-1", "1-to-1 summary") + " · " + dayMonth(v2) + " – " + dayMonth(t2), pdf: () => talkSamenvattingPdf(),
+    knoppen: [{tekst: vt("Versturen (PDF)", "Send (PDF)"), klik: () => talkVerstuur(), hoofd: true}]}); }, "linkbtn more bekijkknop");
+  bk.style.marginTop = "8px"; c.appendChild(bk);
   return c;
 }
 // samenvatting maken en versturen: op de telefoon via het deelmenu (kies Mail: de PDF zit er dan al in),

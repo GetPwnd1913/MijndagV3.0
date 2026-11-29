@@ -29,7 +29,10 @@ function wfExportCard(wk, f){
   };
   const w = el("button", "primary", "Word"); w.type = "button"; w.onclick = () => go("docx");
   const p = el("button", "ghost", "PDF"); p.type = "button"; p.onclick = () => go("pdf");
-  row.appendChild(w); row.appendChild(p); c.appendChild(row); c.appendChild(msg);
+  row.appendChild(w); row.appendChild(p);
+  row.appendChild(bekijkKnop(() => bekijkBestand({titel: wfFileName(wk, f), pdf: () => wfPdf(wk, f.id), word: true,
+    knoppen: [{tekst: "PDF", klik: () => go("pdf"), hoofd: true}, {tekst: "Word", klik: () => go("docx")}]})));
+  c.appendChild(row); c.appendChild(msg);
   const s = (wfData(wk).sent || {})[f.id];
   if(s){ const t = note(vt("✓ Al eens verstuurd op ", "✓ Already sent on ") + dayMonth(s) + "."); t.style.color = "var(--accent)"; c.appendChild(t); }
   return c;

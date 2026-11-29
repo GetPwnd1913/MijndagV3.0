@@ -295,6 +295,8 @@ function wbDownloadKnoppen(maakDoc){
   };
   const pd = el("button", "ghost", vt("Download als PDF", "Download as PDF")); pd.type = "button";
   pd.onclick = async () => { try{ const doc = maakDoc(); await offerFile(tvBestand(doc.titel, "pdf"), tvPdf(doc), "application/pdf"); klaar(); }catch(err){ fout(err); } };
-  row.appendChild(wd); row.appendChild(pd); w.appendChild(row); w.appendChild(msg);
+  const bk = bekijkKnop(() => { let doc; try{ doc = maakDoc(); }catch(err){ fout(err); return; }
+    bekijkBestand({titel: doc.titel, pdf: () => tvPdf(doc), word: true, knoppen: [{tekst: vt("Download als PDF", "Download as PDF"), klik: () => pd.onclick(), hoofd: true}, {tekst: vt("Download als Word", "Download as Word"), klik: () => wd.onclick()}]}); });
+  row.appendChild(bk); row.appendChild(wd); row.appendChild(pd); w.appendChild(row); w.appendChild(msg);
   return w;
 }

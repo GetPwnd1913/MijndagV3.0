@@ -252,6 +252,9 @@ function buildPdf(e){
   return bytes;
 }
 window.__dagPdf = e => buildPdf(e);
+// voorbeeld in de app (bekijken.js)
+$("viewDoc").onclick = () => { if(!sumEntry) return; const e = sumEntry; bekijkBestand({titel: vt("Dagbeschouwing ", "Daily reflection ") + shortDate(e.date), pdf: () => buildPdf(e), word: true,
+  knoppen: [{tekst: vt("PDF-bestand", "PDF file"), klik: () => $("savePdf").click(), hoofd: true}, {tekst: vt("Word-bestand", "Word file"), klik: () => $("saveDocx").click()}]}); };
 
 $("savePdf").onclick = async () => {
   const msg = $("docxMsg");
