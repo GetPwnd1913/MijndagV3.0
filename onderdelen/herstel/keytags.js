@@ -181,7 +181,7 @@ function renderKeytags(){
 // tot aan je welkomstag. Het vegen doet de app zelf (wegVegenAan), het beginscherm schuift dan niet mee.
 // Tikken op een behaalde keytag opent het mijlpaal-overzicht, op de komende toont hoeveel dagen nog.
 // Het landschap past precies in de breedte van het scherm (geen zijwaarts scrollen) en wordt opnieuw getekend als die verandert.
-const WEG_H = 380, WEG_HZ = 112, WEG_MAX = 3;
+const WEG_H = 380, WEG_HZ = 112;
 const WEG_DY = (WEG_H - 22 - WEG_HZ) * 1.4;   // hoe snel het pad vooraan (t = 0) naar beneden loopt; onder t = 0 gaat het zo recht door
 let wegSig = "", wegHintWeg = false;
 function wegPunt(t, W){
@@ -196,6 +196,15 @@ const wegKant = (t, W) => wegPunt(t, W)[0] < W / 2 ? -1 : 1;   // keytags aan de
 const wegBreed = t => 22 * (1 - .8 * Math.max(0, t)) + 1.5;   // halve breedte van het pad: vooraan breed, in de verte smal
 const wegSchaal = t => 1 - .55 * Math.max(0, t);
 const wegBocht = n => (Math.PI / 2 + n * Math.PI + 1.2) / (1.9 * Math.PI);   // diepte t van de n-de bocht (n = -2, -3, … liggen onder het landschap)
+const WEG_OUD_DY = 118;   // onder het landschap: zoveel beeldpunten tussen twee keytags
+const wegAfstand = W => Math.max(150, Math.round(W * .48));   // afstand langs het pad tussen twee behaalde keytags (beeldpunten)
+function wegTerugLangsPad(t, D, W){   // de diepte t die een afstand D (langs het pad, op het scherm) verder terug ligt
+  let [x, y] = wegPunt(t, W), s = 0; const y0 = y;
+  // in het landschap: afstand langs het pad (perspectief); eronder: telkens even ver naar beneden (WEG_OUD_DY), zodat de
+  // keytags met naam en datum gelijkmatig onder elkaar staan, ook waar het pad schuin loopt
+  while(((t >= 0 && s < D) || (t < 0 && y - y0 < WEG_OUD_DY)) && t > -40){ t -= .002; const [x2, y2] = wegPunt(t, W); s += Math.hypot(x2 - x, y2 - y); x = x2; y = y2; }
+  return t;
+}
 function wegLint(a, b, W){   // het pad als vlak tussen diepte a en b (linker- en rechterrand)
   const L = [], R = [], n = Math.max(2, Math.round((b - a) * 60));
   for(let i = 0; i <= n; i++){
@@ -370,7 +379,7 @@ function wegViering(svg, d, tag, kleur, verder){
     if(inBeeld(sx, sy)) show.knal(sx, sy, [wit, kl[0], kl[2]], 3, 2.2, ["stip", "stip", "ster"], {g: -.015, drag: .93, l: 26 + Math.random() * 22});
     langs.forEach(o => {
       if(o.geweest) return; const [tx, ty] = ktMidden(o.n);
-      if(Math.hypot(tx - sx, ty - sy) < 60){ o.geweest = true; o.n.animate([{transform: "scale(1)", filter: "brightness(1)"}, {transform: "scale(1.35) translateY(-5px)", filter: "brightness(1.6)"}, {transform: "scale(1)", filter: "brightness(1)"}], {duration: 520, easing: "ease-out"}); show.knal(tx, ty, [wit, kl[2]], 10, 4, ["ster", "stip"], {l: 40}); }
+      if(Math.hypot(tx - sx, ty - sy) < 60){ o.geweest = true; o.n.animate([{transform: "scale(1)", filter: "brightness(1)"}, {transform: "scale(1.35) translateY(-5px)", filter: "brightness(1.6)"}, {transform: "scale(1)", filter: "brightness(1)"}], {duration: 520, easing: "ease-out"}); if(inBeeld(tx, ty)) show.knal(tx, ty, [wit, kl[2]], 10, 4, ["ster", "stip"], {l: 40}); }   // geen vonken buiten het venster van de weg
     });
     if(x < 1) return requestAnimationFrame(stap);
     // aangekomen: schokgolf, vonkenregen en de keytag springt op
@@ -531,16 +540,20 @@ function renderWeg(){
   baan.innerHTML = "";
   let L = -1; list.forEach((t, i) => { if(t.key <= tk) L = i; });
   const volg = list[L + 1];
-  const behaald = list.slice(Math.max(0, L + 1 - WEG_MAX), L + 1);
-  const ouder = list.slice(0, Math.max(0, L + 1 - WEG_MAX)).reverse();   // verder terug in de tijd = verder naar beneden
-  const tOud = ouder.map((t, j) => wegBocht(-2 - j));
+  // alle behaalde keytags op dezelfde afstand langs het pad (gemeten op het scherm, wegAfstand): de nieuwste staat in het
+  // landschap op tLaatst, elke oudere een vaste afstand verder terug. Wat in het landschap valt, is een gewone halte;
+  // wat eronder valt, staat langs het lagere stuk met naam en datum (ouder).
+  const tLaatst = L >= 1 ? .36 : .16, tVolg = .94;
+  const tAlle = []; { let t = tLaatst; const D = wegAfstand(W); for(let i = L; i >= 0; i--){ tAlle[i] = t; t = wegTerugLangsPad(t, D, W); } }
+  const idx = list.slice(0, L + 1).map((t, i) => i);
+  const behaald = idx.filter(i => tAlle[i] > -.03).map(i => list[i]), tB = idx.filter(i => tAlle[i] > -.03).map(i => tAlle[i]);
+  const iOud = idx.filter(i => tAlle[i] <= -.03).reverse();   // verder terug in de tijd = verder naar beneden
+  const ouder = iOud.map(i => list[i]), tOud = iOud.map(i => tAlle[i]);
   const tEind = ouder.length ? tOud[tOud.length - 1] - .2 : -.2;   // het pad loopt nog even door en vervaagt onderaan
   const H = ouder.length ? Math.round(wegPunt(tEind, W)[1] + 10) : WEG_H;
   baan.style.width = W + "px"; baan.style.height = H + "px";
   rij.classList.toggle("lang", ouder.length > 0);
   const dagenTot = k => Math.round((parseKey(k) - parseKey(since)) / 864e5);
-  const tLaatst = behaald.length > 1 ? .36 : .16, tVolg = .94;
-  const tStop = i => behaald.length > 1 ? .04 + (tLaatst - .04) * i / (behaald.length - 1) : tLaatst;
   const a = dagenTot(list[L].key), b = dagenTot(volg.key);
   const tJij = tLaatst + (tVolg - tLaatst) * Math.max(.28, Math.min(.82, (dagenTot(tk) - a) / ((b - a) || 1)));   // nooit bovenop een keytag
 
@@ -599,7 +612,7 @@ function renderWeg(){
     svg.appendChild(g);
   });
   // langs het lagere stuk: een boompje in elke bocht, aan de buitenkant (de keytag staat binnen de bocht)
-  tOud.forEach(t => { const [x, y] = wegPunt(t, W), k = x < W / 2 ? -1 : 1; boom(x + k * (wegBreed(t) + 14), y + 30, .9); });
+  for(let n = -2; wegBocht(n) > tEind; n--){ const t = wegBocht(n), [x, y] = wegPunt(t, W), k = x < W / 2 ? -1 : 1; boom(x + k * (wegBreed(t) + 14), y + 30, .9); }
   svg.appendChild(svgEl("path", {class: "weglint komt", d: wegLint(tJij, 1, W)}));
   svg.appendChild(svgEl("path", {class: "weglint", d: wegLint(tEind, tJij, W)}));
   svg.appendChild(svgEl("path", {class: "wegtoekomst", d: wegLijn(tJij, tVolg, W)}));
@@ -609,10 +622,10 @@ function renderWeg(){
 
   const halte = (t, tag, on, i, binnen) => {
     const [x, y] = wegPunt(t, W), s = Math.max(.62, wegSchaal(t));
-    // binnen = in de holte van de bocht, iets lager en verder van het pad, zodat de keytag niet op de weg hangt
+    // binnen = in de holte van de bocht, verder van het pad, zodat de keytag niet op de weg hangt
     const side = wegKant(t, W) * (binnen ? -1 : 1), hx = Math.max(26, Math.min(W - 26, x + side * (wegBreed(t) + (binnen ? 56 : 16 * s))));
     const knop = el("button", "wegstop" + (on ? "" : " komt")); knop.type = "button";
-    knop.style.left = hx.toFixed(1) + "px"; knop.style.top = (y + (binnen ? 34 : 0)).toFixed(1) + "px";
+    knop.style.left = hx.toFixed(1) + "px"; knop.style.top = y.toFixed(1) + "px";
     const svgTag = keytagSvg(tag, on, Math.round(44 * s * (on ? 1 : 1.45)));   // de volgende (die volloopt) iets groter
     knop.setAttribute("aria-label", svgTag.getAttribute("aria-label")); svgTag.setAttribute("aria-hidden", "true"); svgTag.classList.add("wegtag");
     if(on && tag.glow) svgTag.classList.add("wegglow");
@@ -630,14 +643,17 @@ function renderWeg(){
     wegViering(svg, wegLijn(tBegin, tH, W), tag, t.c, () => openMijlpaal(key, tag));
   };
   behaald.forEach((t, i) => {
-    const knop = halte(tStop(i), t, true, i);
-    knop.onclick = tikBehaald(t, tStop(i));
+    const knop = halte(tB[i], t, true, i);
+    knop.onclick = tikBehaald(t, tB[i]);
     baan.appendChild(knop);
   });
   // oudere keytags langs het pad naar beneden, met naam en datum ernaast
   ouder.forEach((t, j) => {
-    const knop = halte(tOud[j], t, true, j + 1, true);
+    const knop = halte(tOud[j], t, true, j + 1, Math.abs(wegPunt(tOud[j], W)[0] - W / 2) > W * .2);   // in een bocht: in de holte
     knop.classList.add("wegoud");
+    // naam en datum aan de kant met genoeg ruimte (anders vallen ze buiten het scherm)
+    const hx = parseFloat(knop.style.left), ruimte = k => k === "l" ? hx - 26 : W - hx - 26;
+    if(ruimte(knop.dataset.kant) < 112 && ruimte(knop.dataset.kant === "l" ? "r" : "l") > ruimte(knop.dataset.kant)) knop.dataset.kant = knop.dataset.kant === "l" ? "r" : "l";
     const lab = el("span", "wegdatum"); lab.appendChild(el("b", null, t.key === since ? vt("Je begin", "Your start") : t.label)); lab.appendChild(el("span", null, shortDate(t.key)));
     knop.appendChild(lab);
     knop.setAttribute("aria-label", knop.getAttribute("aria-label") + " · " + shortDate(t.key));
