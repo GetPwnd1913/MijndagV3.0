@@ -106,7 +106,7 @@ function nieuwToonWanneerVrij(){
   const kijk = () => {
     nieuwWacht = null;
     // een nieuwe mijlpaal gaat voor: eerst het hele feest (keytags.js: feest, lichtspoor, vlucht, mijlpaalpagina), daarna dit venster
-    const bezig = document.getElementById("splash") || document.getElementById("vergrendel") || document.querySelector(".dlgback") ||
+    const bezig = document.getElementById("splash") || document.getElementById("vergrendel") || document.getElementById("ochtendScherm") || document.querySelector(".dlgback") ||
       document.querySelector(".ktshow, .feestbanier, .wegspoor") || (typeof mpOpen !== "undefined" && mpOpen) ||
       (typeof wegMomentBezig !== "undefined" && wegMomentBezig) || (typeof wegBezig !== "undefined" && wegBezig) ||
       (typeof ktShowNu !== "undefined" && ktShowNu) || (typeof wegFeestOpKomst === "function" && wegFeestOpKomst());

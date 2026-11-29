@@ -1,6 +1,8 @@
 // © 2026 Roy van Dalem. Alle rechten voorbehouden.
 // ---------- ochtendmoment ----------
-// 's Ochtends: één regel op Mijn dag ("☀ Begin je dag ›") → scherm over de hele pagina met 3 vragen.
+// 's Ochtends: één regel op Mijn dag ("☀ Begin je dag ›") → scherm over de hele pagina: slaap, gevoel, "Vandaag wil ik".
+// Vanaf 6:00 komt het scherm vanzelf naar voren bij het openen van de app, tot het is ingevuld (ochtendAutomatisch).
+// De slaap gaat naar entry.slaap (hetzelfde blok als bovenaan de dagbeschouwing, slaap.js).
 // 's Avonds: alleen als er een voornemen is, een kaart boven de vragen: "Is dat gelukt?".
 // Opslag in de dag zelf: entry.ochtend = {gevoel:[...], slaap:"goed|matig|slecht", voornemen:"...", gelukt:"ja|beetje|nee", inDeWeg:[...], tijd}
 // Vaste knopjes worden bewaard onder hun Nederlandse naam (vertaling bij tonen); eigen knopjes in settings.customItems.
@@ -48,21 +50,25 @@ function renderOchtendRij(){
 // ---- het ochtendscherm ----
 function openOchtend(){
   const oud = entry.ochtend || {};
-  const d = {gevoel: (oud.gevoel || []).slice(), slaap: oud.slaap || "", voornemen: oud.voornemen || ""};
+  const d = {gevoel: (oud.gevoel || []).slice(), slaap: slaapKwaliteit(entry) || "", voornemen: oud.voornemen || ""};
+  const sl = Object.assign({bed: "", op: "", wakker: ""}, entry.slaap || {});
   let stap = 0;
   const back = el("div"); back.setAttribute("role", "dialog"); back.setAttribute("aria-modal", "true"); back.setAttribute("aria-label", vt("Begin je dag", "Start your day"));
   back.id = "ochtendScherm";
   back.style.cssText = "position:fixed;inset:0;z-index:420;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;transition:opacity .2s ease";
   const wrap = el("div"); wrap.style.cssText = "max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));min-height:100%;box-sizing:border-box;display:flex;flex-direction:column";
   back.appendChild(wrap);
-  const sluit = () => { back.style.opacity = "0"; document.body.style.overflow = ""; document.removeEventListener("keydown", onKey); setTimeout(() => back.remove(), 200); };
+  const sluit = () => { if(!(entry.ochtend && entry.ochtend.tijd)) ochWeggeklikt = true; back.style.opacity = "0"; document.body.style.overflow = ""; document.removeEventListener("keydown", onKey); setTimeout(() => back.remove(), 200); };
   const onKey = e => { if(e.key === "Escape") sluit(); };
   document.addEventListener("keydown", onKey);
 
   const bewaar = () => {
     const o = Object.assign({}, entry.ochtend || {}, {gevoel: d.gevoel, slaap: d.slaap, voornemen: d.voornemen, tijd: Date.now()});
     if((entry.ochtend || {}).voornemen !== d.voornemen){ delete o.gelukt; delete o.inDeWeg; }   // nieuw voornemen: avondantwoord opnieuw
-    entry.ochtend = o; scheduleSave(); render();
+    entry.ochtend = o;
+    if(sl.bed || sl.op || sl.wakker || d.slaap) entry.slaap = {bed: sl.bed, op: sl.op, wakker: sl.wakker, kwaliteit: d.slaap};
+    if(typeof stapDag !== "undefined") stapDag = "";   // vraag voor vraag: opnieuw beginnen bij de eerste vraag die nog open is (de slaap is nu misschien al klaar)
+    scheduleSave(); render();
   };
 
   const chip = (tekst, aan, klik) => { const b = el("button", "chip" + (aan ? " on" : ""), tekst); b.type = "button"; b.style.cssText = "min-height:46px;padding:10px 16px;font-size:calc(16px*var(--ts))"; b.onclick = klik; return b; };
@@ -82,8 +88,8 @@ function openOchtend(){
     const kop = el("div"); kop.style.cssText = "display:flex;align-items:center;gap:8px;min-height:48px";
     const terug = el("button", "linkbtn back", vt("Terug", "Back")); terug.type = "button"; terug.style.cssText = "min-height:44px;visibility:" + (stap > 0 ? "visible" : "hidden");
     terug.onclick = () => { stap--; teken(); };
-    const bol = el("div"); bol.style.cssText = "flex:1;display:flex;justify-content:center;gap:8px"; bol.setAttribute("aria-label", vt("Stap ", "Step ") + Math.min(stap + 1, 3) + vt(" van 3", " of 3"));
-    for(let i = 0; i < 3; i++){ const b = el("i"); b.style.cssText = "width:10px;height:10px;border-radius:50%;background:" + (i <= stap ? "var(--accent)" : "var(--line)"); bol.appendChild(b); }
+    const bol = el("div"); bol.style.cssText = "flex:1;display:flex;justify-content:center;gap:8px"; bol.setAttribute("aria-label", vt("Stap ", "Step ") + Math.min(stap + 1, 4) + vt(" van 4", " of 4"));
+    for(let i = 0; i < 4; i++){ const b = el("i"); b.style.cssText = "width:10px;height:10px;border-radius:50%;background:" + (i <= stap ? "var(--accent)" : "var(--line)"); bol.appendChild(b); }
     const x = el("button", "xbtn"); x.appendChild(icon("x", 22)); x.type = "button"; x.setAttribute("aria-label", vt("Sluiten zonder opslaan", "Close without saving")); x.style.cssText = "min-width:44px;min-height:44px;margin:0";
     x.onclick = sluit;
     kop.appendChild(terug); kop.appendChild(bol); kop.appendChild(x); wrap.appendChild(kop);
@@ -92,7 +98,39 @@ function openOchtend(){
     const vraag = t => { const h = el("div", "ochvraag", t); h.style.cssText = "font-size:calc(26px*var(--ts));font-weight:750;letter-spacing:-.02em;line-height:1.25;margin:8px 0 18px"; vak.appendChild(h); };
     const rij = el("div", "chips"); rij.style.gap = "10px";
 
+    const verderKnop = gevuld => { const v = el("button", "primary", gevuld ? vt("Verder", "Next") : vt("Sla over", "Skip")); v.type = "button";
+      v.style.cssText = "width:100%;min-height:52px;font-size:calc(17px*var(--ts));margin-top:24px"; v.onclick = () => { stap++; teken(); }; wrap.appendChild(v); return v; };
     if(stap === 0){
+      if(ochKlok().getHours() < 12){ const gm = el("div", "note", vt("Goedemorgen", "Good morning") + (settings.naam ? ", " + settings.naam : "") + "."); gm.style.cssText = "font-size:calc(16px*var(--ts));margin-top:4px"; vak.appendChild(gm); }
+      vraag(vt("Hoe heb ik geslapen?", "How did I sleep?"));
+      const sub = note(vt("Over de afgelopen nacht.", "About last night.")); sub.style.cssText = "margin:-10px 0 4px;font-size:calc(15px*var(--ts))"; vak.appendChild(sub);
+      let verder = null;
+      const gevuld = () => !!(sl.bed || sl.op || sl.wakker || d.slaap);
+      const bijwerken = () => { const m = slaapMinuten({slaap: sl}); uren.textContent = m != null ? vt("Ongeveer ", "About ") + slaapUrenTekst(m) + vt(" geslapen", " of sleep") : ""; if(verder) verder.textContent = gevuld() ? vt("Verder", "Next") : vt("Sla over", "Skip"); };
+      const tijden = el("div", "slaaptijden");
+      [["bed", vt("Naar bed", "Went to bed")], ["op", vt("Opgestaan", "Got up")]].forEach(([k, l]) => {
+        const f = el("label", "slaapveld"); f.appendChild(el("span", null, l));
+        const i = el("input"); i.type = "time"; i.value = sl[k]; i.onchange = i.oninput = () => { sl[k] = i.value; bijwerken(); };
+        f.appendChild(i); tijden.appendChild(f);
+      });
+      vak.appendChild(tijden);
+      const uren = el("div", "slaapuren"); vak.appendChild(uren);
+      const keuze = (label, opts, lees, zet) => {
+        const lb = el("div", "label", label); lb.style.marginTop = "18px"; vak.appendChild(lb);
+        const sc = el("div", "scale slaapscale");
+        opts.forEach(([v, nl, en]) => {
+          const b = el("button", lees() === v ? "on" : null, vt(nl, en)); b.type = "button"; b.style.minHeight = "52px"; b.setAttribute("aria-pressed", lees() === v ? "true" : "false");
+          if(v === "slecht") b.classList.add("warn");
+          b.onclick = () => { zet(lees() === v ? "" : v); [...sc.children].forEach((x, j) => { const aan = opts[j][0] === lees(); x.classList.toggle("on", aan); x.setAttribute("aria-pressed", aan ? "true" : "false"); }); bijwerken(); };
+          sc.appendChild(b);
+        });
+        vak.appendChild(sc);
+      };
+      keuze(vt("Hoe vaak werd ik wakker?", "How often did I wake up?"), SLAAP_WAKKER, () => sl.wakker, v => { sl.wakker = v; });
+      keuze(vt("Hoe was mijn nachtrust?", "How was my night's rest?"), SLAAP_KWAL, () => d.slaap, v => { d.slaap = v; });
+      verder = verderKnop(gevuld());
+      bijwerken();
+    } else if(stap === 1){
       vraag(vt("Hoe voel ik me nu?", "How do I feel right now?"));
       const sub = note(vt("Kies er één of meer.", "Choose one or more.")); sub.style.cssText = "margin:-10px 0 14px;font-size:calc(15px*var(--ts))"; vak.appendChild(sub);
       OCH_GEVOEL.concat(ochEigen("gevoel").filter(x => OCH_GEVOEL.indexOf(x) < 0)).forEach(g => {
@@ -100,15 +138,7 @@ function openOchtend(){
       });
       const plus = chip(vt("+ Eigen", "+ Own"), false, () => { plus.remove(); eigenInvoer(vak, async v => { if(OCH_GEVOEL.indexOf(v) < 0 && ochEigen("gevoel").indexOf(v) < 0) await ochEigenBewaar("gevoel", ochEigen("gevoel").concat([v])); if(d.gevoel.indexOf(v) < 0) d.gevoel.push(v); teken(); }); });
       plus.classList.add("start"); rij.appendChild(plus); vak.appendChild(rij);
-      const verder = el("button", "primary", d.gevoel.length ? vt("Verder", "Next") : vt("Sla over", "Skip")); verder.type = "button";
-      verder.style.cssText = "width:100%;min-height:52px;font-size:calc(17px*var(--ts));margin-top:24px"; verder.onclick = () => { stap = 1; teken(); };
-      wrap.appendChild(verder);
-    } else if(stap === 1){
-      vraag(vt("Hoe heb ik geslapen?", "How did I sleep?"));
-      const sc = el("div", "scale");
-      OCH_SLAAP.forEach(s => { const b = el("button", d.slaap === s ? "on" : null, cap(och(s))); b.type = "button"; b.style.minHeight = "56px"; b.style.fontSize = "calc(17px*var(--ts))";
-        b.onclick = () => { d.slaap = s; teken(); setTimeout(() => { stap = 2; teken(); }, 250); }; sc.appendChild(b); });
-      vak.appendChild(sc);
+      verderKnop(d.gevoel.length > 0);
     } else if(stap === 2){
       vraag(vt("Vandaag wil ik…", "Today I want to…"));
       // vooraan: activiteiten uit de weekplanning van vandaag en het weekdoel, daarna de vaste knopjes en eigen knopjes
@@ -124,7 +154,7 @@ function openOchtend(){
     } else {
       vraag(vt("Klaar voor vandaag", "Ready for today"));
       const sam = el("div", "card"); sam.style.marginBottom = "12px";
-      [[vt("Gevoel", "Feeling"), d.gevoel.map(och).join(", ")], [vt("Slaap", "Sleep"), d.slaap ? cap(och(d.slaap)) : ""], [vt("Vandaag wil ik", "Today I want to"), d.voornemen ? och(d.voornemen) : ""]].forEach(([k, v]) => {
+      [[vt("Gevoel", "Feeling"), d.gevoel.map(och).join(", ")], [vt("Slaap", "Sleep"), cap(slaapRegel({slaap: Object.assign({}, sl, {kwaliteit: d.slaap})}))], [vt("Vandaag wil ik", "Today I want to"), d.voornemen ? och(d.voornemen) : ""]].forEach(([k, v]) => {
         if(!v) return;
         const r = el("div"); r.style.cssText = "padding:6px 0;font-size:calc(16px*var(--ts))"; r.appendChild(el("div", "label", k)).style.margin = "0 0 2px"; r.appendChild(el("div", null, v)).style.fontWeight = "600";
         sam.appendChild(r);
@@ -221,4 +251,38 @@ function ochtendRegels(e){
   }
   return r;
 }
-window.__ochtend = {open: () => openOchtend(), zetNu: t => { ochNu = t; render(); }, regels: ochtendRegels};
+window.__ochtend = {open: () => openOchtend(), zetNu: t => { ochNu = t; render(); }, regels: ochtendRegels, auto: () => { ochWeggeklikt = false; ochtendAutomatisch(); }, nodig: () => ochtendNodig()};
+
+// ---- vanaf 6:00 vanzelf naar voren, elke keer dat je de app opent, tot het ochtendmoment is ingevuld ----
+// Wacht tot het openingsscherm, de pincode, de uitleg, "Wat is er nieuw?", een mijlpaalfeest en andere vensters weg zijn.
+// Bij het opstarten pas nadat uitleg.js heeft besloten wat er eerst komt (ochtendNaOpstart). Weggeklikt met het kruisje:
+// niet meer zolang de app open blijft, wel weer als je na minstens een minuut terugkomt in de app.
+const OCH_VANAF = 6;
+let ochWeggeklikt = false, ochAutoWacht = null, ochWegSinds = 0, ochOpstartKlaar = false;
+function ochtendNaOpstart(){ ochOpstartKlaar = true; ochtendAutomatisch(); }
+setTimeout(() => { if(!ochOpstartKlaar) ochtendNaOpstart(); }, 20000);   // vangnet als het opstarten ergens blijft hangen
+function ochtendNodig(){
+  if(typeof curKey === "undefined" || curKey !== todayKey() || ochKlok().getHours() < OCH_VANAF) return false;
+  return !(entry.ochtend && entry.ochtend.tijd);
+}
+function ochtendAutomatisch(){
+  if(ochWeggeklikt || ochAutoWacht || $("ochtendScherm") || !ochtendNodig()) return;
+  let n = 0, rustig = 0;
+  const kijk = () => {
+    ochAutoWacht = null;
+    if(ochWeggeklikt || $("ochtendScherm") || !ochtendNodig()) return;
+    const bezig = !ochOpstartKlaar || $("splash") || (typeof nieuwWacht !== "undefined" && nieuwWacht) || $("vergrendel") || document.querySelector(".dlgback, .overlay.show, .card.fs, .ktshow, .feestbanier, .wegspoor, #drawer.open") ||
+      (typeof mpOpen !== "undefined" && mpOpen) || (typeof wegMomentBezig !== "undefined" && wegMomentBezig) || (typeof wegBezig !== "undefined" && wegBezig) ||
+      (typeof ktShowNu !== "undefined" && ktShowNu) || (typeof wegFeestOpKomst === "function" && wegFeestOpKomst()) || (typeof nieuwOpen !== "undefined" && nieuwOpen);
+    if(bezig){ rustig = 0; if(n++ < 1500) ochAutoWacht = setTimeout(kijk, 400); return; }
+    if(++rustig < 3){ ochAutoWacht = setTimeout(kijk, 400); return; }
+    openOchtend();
+  };
+  ochAutoWacht = setTimeout(kijk, 300);
+}
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){ ochWegSinds = Date.now(); return; }
+  if(ochWegSinds && Date.now() - ochWegSinds >= 60 * 1000) ochWeggeklikt = false;
+  ochWegSinds = 0;
+  ochtendAutomatisch();
+});

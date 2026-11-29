@@ -161,8 +161,27 @@ function buildPdf(e){
   wrap(vt("Bij een dagbeschouwing doe je zelfonderzoek. Je gaat na wat er op de dag goed verlopen is en wat voor verbetering vatbaar is. Wees open en eerlijk.", "In a daily reflection you take a personal inventory. You look at what went well during the day and what could be better. Be open and honest."), 9.5, false, CW).forEach(l => { txt(l, M, y - 9.5, 9.5, "F3", MUT); y -= 13; });
   y -= 10;
   hline(M, M + CW, y, LINE); y -= 18;
-  // ochtendmoment (alleen als het is ingevuld); oranje rondje als zon (☀ zit niet in het PDF-lettertype)
-  const ochR = ochtendRegels(e);
+  // slaap (vast blok bovenaan de dagbeschouwing): maantje (twee rondjes) en vier vakjes in zacht paars
+  const slV = typeof slaapVakjes === "function" ? slaapVakjes(e) : null;
+  if(slV){
+    const PAARS = [0.478, 0.424, 0.769], ZACHT = [0.933, 0.922, 0.973];
+    circle(M + 11, y - 9, 8, PAARS); circle(M + 14.5, y - 6, 6.6, WHITE);
+    txt(cp1252(vt("Hoe heb ik geslapen?", "How did I sleep?")), M + IND, y - 13, 11, "F2", INK);
+    y -= 15 + 10;
+    const sg = 8, sx = M + IND, sbw = (CW - IND - (slV.length - 1) * sg) / slV.length, sbh = 40;
+    slV.forEach(([k, v], i) => {
+      const x = sx + i * (sbw + sg);
+      rrect(x, y - sbh, sbw, sbh, 7, ZACHT);
+      const lab = cp1252(k.toUpperCase()); let ls = 7; while(ls > 5.5 && textW(lab, ls, true) > sbw - 16) ls -= 0.25;
+      txt(lab, x + 9, y - 14, ls, "F2", MUT);
+      const val = cp1252(v || "–"); let vs = 12; while(vs > 8 && textW(val, vs, true) > sbw - 16) vs -= 0.5;
+      txt(val, x + 9, y - 31, vs, "F2", v ? INK : MUT);
+    });
+    y -= sbh + 14; hline(M, M + CW, y, LINE); y -= 15;
+  }
+  // ochtendmoment (alleen als het is ingevuld); oranje rondje als zon (☀ zit niet in het PDF-lettertype). De slaap staat dan al hierboven.
+  let ochR = ochtendRegels(e);
+  if(ochR && slV){ ochR = ochR.filter(x => x[0] !== vt("Slaap", "Sleep")); if(!ochR.length) ochR = null; }
   if(ochR){
     circle(M + 11, y - 9, 8, [0.878, 0.627, 0.125]);
     txt(cp1252(vt("Ochtend", "Morning")), M + IND, y - 13, 11, "F2", INK);

@@ -132,8 +132,18 @@ function documentXml(e, withLogo){
       p(r(vt("Vandaag is een bijzondere dag", "Today is a special day"), {b: 1, sz: 25}), {after: 60}) + p(r(F.tekst, {sz: 21}), {after: 0}) + '</w:tc></w:tr></w:tbl>';
   }
   body += p(r(vt("Bij een dagbeschouwing doe je zelfonderzoek. Je gaat na wat er op de dag goed verlopen is en wat voor verbetering vatbaar is. Wees open en eerlijk.", "In a daily reflection you take a personal inventory. You look at what went well during the day and what could be better. Be open and honest."), {i: 1, sz: 19, c: GRAY}), {before: 240, after: 120});
-  // ochtendmoment (alleen als het is ingevuld)
-  const ochR = ochtendRegels(e);
+  // slaap (vast blok bovenaan de dagbeschouwing): kop met maantje en vier vakjes in zacht paars
+  const slV = typeof slaapVakjes === "function" ? slaapVakjes(e) : null;
+  if(slV){
+    body += p(r("☾   ", {b: 1, sz: 24, c: SLAAP_KLEUR}) + r(vt("Hoe heb ik geslapen?", "How did I sleep?"), {b: 1, sz: 23}), {keep: 1, bdrTop: 1, before: 280, after: 120});
+    const sw = 2310, sc = (label, value) => '<w:tc><w:tcPr><w:tcW w:w="' + sw + '" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="EEEBF8"/><w:tcMar><w:top w:w="120" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar></w:tcPr>' +
+      p(r(label, {sz: 14, c: GRAY, caps: 1, sp: 6}), {after: 30}) + p(r(value || "–", {b: 1, sz: 22, c: value ? INK : GRAY}), {after: 0}) + '</w:tc>';
+    body += '<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblCellSpacing w:w="40" w:type="dxa"/>' + none + '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + slV.map(() => '<w:gridCol w:w="' + sw + '"/>').join("") + '</w:tblGrid><w:tr>' +
+      slV.map(([l, v]) => sc(l, v)).join("") + '</w:tr></w:tbl>';
+  }
+  // ochtendmoment (alleen als het is ingevuld); de slaap staat dan al in het blok hierboven
+  let ochR = ochtendRegels(e);
+  if(ochR && slV){ ochR = ochR.filter(x => x[0] !== vt("Slaap", "Sleep")); if(!ochR.length) ochR = null; }
   if(ochR){
     body += p(r("☀   ", {b: 1, sz: 24, c: "E0A020"}) + r(vt("Ochtend", "Morning"), {b: 1, sz: 23}), {keep: 1, bdrTop: 1, before: 280, after: 100});
     ochR.forEach(([k, v]) => { body += p(r(k + ": ", {b: 1, sz: 21}) + r(v, {sz: 21}), {ind: 400, after: 40}); });

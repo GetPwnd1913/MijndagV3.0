@@ -18,12 +18,22 @@ function slaapMinuten(e){
   return d > 0 && d < 1080 ? d : null;   // meer dan 18 uur: waarschijnlijk een tikfout
 }
 const slaapUrenTekst = min => min == null ? "" : Math.floor(min / 60) + vt(" u", "h") + (min % 60 ? " " + String(min % 60).padStart(2, "0") + vt(" min", "m") : "");
-// korte regel voor exports: "23:15 – 07:00 (7 u 45 min) · 1 keer wakker · goed"
+// korte regel voor exports: "23:15 – 07:00 · 1 keer wakker · goed" (zonder uren: wakker liggen telt niet mee)
 function slaapRegel(e){
   if(!e || !(e.slaap || slaapKwaliteit(e))) return "";
-  const s = e.slaap || {}, min = slaapMinuten(e), w = SLAAP_WAKKER.find(x => x[0] === s.wakker), k = SLAAP_KWAL.find(x => x[0] === slaapKwaliteit(e));
-  return [s.bed && s.op ? s.bed + " – " + s.op + (min != null ? " (" + slaapUrenTekst(min) + ")" : "") : "",
+  const s = e.slaap || {}, w = SLAAP_WAKKER.find(x => x[0] === s.wakker), k = SLAAP_KWAL.find(x => x[0] === slaapKwaliteit(e));
+  return [s.bed && s.op ? s.bed + " – " + s.op : "",
     w ? (w[0] === "0" ? vt("niet wakker geworden", "did not wake up") : vt(w[1] + " wakker", "woke " + w[2].toLowerCase())) : "", k ? vt(k[1], k[2]).toLowerCase() : ""].filter(Boolean).join(" · ");
+}
+// vakjes voor de dag-export (Word en PDF): [label, waarde]; null als er niets over de slaap is ingevuld
+const SLAAP_KLEUR = "7A6CC4";
+function slaapVakjes(e){
+  if(!e || !(e.slaap || slaapKwaliteit(e))) return null;
+  const s = e.slaap || {}, k = SLAAP_KWAL.find(x => x[0] === slaapKwaliteit(e));
+  const wk = {"0": vt("Niet", "Not"), "1": vt("1 keer", "Once"), "2": vt("2 keer", "Twice"), "3+": vt("3+ keer", "3+ times")}[s.wakker] || "";
+  // geen "uren geslapen": wie 's nachts wakker lag, sliep minder dan de tijd tussen naar bed en opstaan
+  return [[vt("Naar bed", "To bed"), s.bed || ""], [vt("Opgestaan", "Got up"), s.op || ""],
+    [vt("Wakker geworden", "Woke up"), wk], [vt("Hoe geslapen", "Sleep quality"), k ? vt(k[1], k[2]) : ""]];
 }
 function buildSlaapKaart(){
   const c = el("div", "card slaapkaart" + (slaapKlaar(entry) ? " done" : ""));
