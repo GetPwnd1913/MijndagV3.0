@@ -58,6 +58,7 @@ async function renderHistory(){
     const b = el("button", histAlleenSter === w ? "on" : null, t); b.type = "button"; b.setAttribute("aria-pressed", histAlleenSter === w ? "true" : "false");
     b.onclick = () => { histAlleenSter = w; renderHistory(); }; keuze.appendChild(b);
   });
+  if(typeof jaarKnoppen === "function"){ const jk = jaarKnoppen(); if(jk) v.appendChild(jk); }   // filmpje van je jaar (jaar-film.js)
   v.appendChild(keuze);
   const toon = histAlleenSter ? list.filter(e => e.ster) : list;
   if(!toon.length){ const n = note(vt("Nog geen dagen met een ster. Tik op het sterretje bij een dag om hem te bewaren.", "No starred days yet. Tap the star next to a day to keep it.")); n.style.cssText = "margin:12px 4px;font-size:var(--fs-tekst)"; v.appendChild(n); }

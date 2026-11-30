@@ -13,3 +13,12 @@ Muziek in muziek.m4a: 'Ascension' by Scott Buckley - released under CC-BY 4.0. w
 (https://www.scottbuckley.com.au/library/ascension/ ; licentie: https://creativecommons.org/licenses/by/4.0/)
 Ingekort: 0:00–1:40 (met uitfaden) + 3:54–einde, en het volume gelijkgetrokken.
 Naamsvermelding verplicht: staat onderaan het eindbeeld van het filmpje (reis-film.js en reis3d.js, .reisbron).
+
+Seizoensfilms (zelfde nacht aan het begin: clips 1 en 2 hierboven), allemaal Pexels:
+reis-winter.mp4: 854884 (bosweg in de mist), 10852326 (besneeuwde bosweg), 9871284 (weg door besneeuwd bos van bovenaf),
+  11090650 (kronkelweg door bos van bovenaf), 6457474 (laan in de sneeuw), 11465965 (besneeuwd bos en bergen), 5723931 (zonsopkomst boven sneeuw)
+reis-herfst.mp4: 11514996 (mist boven de hei), 10358039 (herfstweg), 10775505 (gekleurde boomtoppen van bovenaf), 9939089 (geel bos),
+  5643935 (oranje bladerdak), 5644053 (zonnig bospad met bladeren), 5379825 (zon boven de bergen)
+reis-lente.mp4: 6602499 (groene velden van bovenaf), 2569168 (zon door jonge blaadjes), 4321856 (tulpen), 12614660 (rijen tulpen),
+  5271930 (koolzaad), 3126728 (geel veld), 5379825 (zon boven de bergen)
+Link per clip: https://www.pexels.com/video/<nummer>/

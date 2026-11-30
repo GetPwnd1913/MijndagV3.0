@@ -2184,6 +2184,25 @@
   .rvladen{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.7);font-size:var(--fs-klein);pointer-events:none}
   .reisbron{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;font-size:calc(12px*var(--ts));color:rgba(255,255,255,.62);opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.6)}
   .reisbron.toon{opacity:1}
+  .rveind.rveindgetal{bottom:auto;top:36%;width:92vw;text-align:center}
+  /* totalen in het eindbeeld van "Jouw jaar": grootte naar breedte én hoogte, op een breed scherm naast elkaar (nooit achter de knoppen) */
+  .rveindgetal .rvgetallen{gap:min(18px,2vh)}
+  .rveindgetal .rvgetal{font-size:clamp(36px,min(18vw,8.5vh),96px)}
+  .rveindgetal .rvrij+.rvrij .rvgetal{font-size:clamp(30px,min(12vw,6vh),68px)}
+  .rveindgetal .rveenheid{font-size:calc(14px*var(--ts))}
+  @media (min-aspect-ratio:4/3){
+    .rveind.rveindgetal{top:auto;bottom:calc(150px + env(safe-area-inset-bottom))}
+    .rveindgetal .rvgetallen{flex-direction:row;justify-content:center;align-items:flex-end;gap:min(7vw,90px)}
+    .rveindgetal .rvgetal,.rveindgetal .rvrij+.rvrij .rvgetal{font-size:clamp(40px,min(9vw,13vh),104px)}
+  }
+  .rveind.rveindgetal::before{content:"";position:absolute;inset:-18% 4%;z-index:-1;background:radial-gradient(closest-side,rgba(5,8,26,.62),rgba(5,8,26,0))}
+  .jaarkaart{margin:0 0 var(--ruimte-4);padding:18px 18px 16px;border-radius:var(--radius);color:#fff;
+    background:linear-gradient(135deg,#141a3e,#3a2a6a 55%,#b0617a);box-shadow:0 14px 34px -16px rgba(40,30,110,.8)}
+  .jaarkaartt{font-family:var(--serif);font-weight:600;font-size:calc(24px*var(--ts));line-height:1.15}
+  .jaarkaartd{margin-top:4px;font-size:var(--fs-klein);color:rgba(255,255,255,.88)}
+  .jaarkaart .reisknop{background:rgba(255,255,255,.16);box-shadow:none;border:1px solid rgba(255,255,255,.3)}
+  .jaarknoppen{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+  .jaarknoppen .reisknop{margin-top:0}
   .rvvonken{position:absolute;inset:0;width:100%;height:100%}
   .rvflits{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 47%,rgba(255,250,235,.9),var(--kl,#ffd9a0) 30%,transparent 75%);mix-blend-mode:screen}
   .rvvlieg{position:absolute;left:0;top:0;opacity:0}
