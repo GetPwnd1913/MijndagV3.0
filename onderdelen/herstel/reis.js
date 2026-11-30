@@ -515,6 +515,7 @@ window.__reis = {open: k => openReis(k)};
 // de klank (het filter gaat open, zoals de zon opkomt). Bij de mijlpaal: G, A en een lang D-akkoord met klokjes.
 // Moet beginnen vanuit een tik (anders mag de iPhone geen geluid maken): reisStart maakt hem meteen aan.
 // Aan/uit wordt onthouden (dagbeschouwing:reisGeluid).
+const REIS_MUZIEK = "film/muziek.m4a";   // bouw-artifact.py kan dit vervangen
 function reisMuziek(){
   const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
   let ctx; try{ ctx = new AC(); }catch(e){ return null; }
@@ -559,8 +560,31 @@ function reisMuziek(){
   // melodie: per maat een paar tonen op vaste plekken (steeds iets anders), zacht en ruim
   const PATROON = [[0, 2], [.75, 1], [1.5, 3], [2.5, 2], [3.25, 4]];
   let start = 0, maat = 0, timer = null, finale = false;
+  // echte muziek (film/muziek.m4a: "Ascension" van Scott Buckley, CC BY 4.0, zie film/BRONNEN.txt; een orkeststuk over het
+  // overwinnen van tegenslag). Het bestand is ingekort: 0–100 s het rustige begin (tijdens de reis), daarna het slot van het
+  // stuk; het hoogtepunt valt op 106 s. Bij finale() vloeien we 3 s ervoor in, zodat het losbarst als de mijlpaal in beeld komt.
+  // Niet (op tijd) geladen? Dan de zelfgemaakte muziek hieronder; komt het bestand later binnen, dan schakelen we alsnog over.
+  const SPOOR_SLOT = 106, SPOOR_AANLOOP = 3;
+  let synthVan = 0;
+  let spoor = null, spoorBron = null, spoorGain = null, echt = false, spoorMislukt = false, wachtTimer = null;
+  try{
+    fetch(REIS_MUZIEK).then(r => { if(!r.ok) throw new Error("muziek " + r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((res, rej) => { const pr = ctx.decodeAudioData(ab, res, rej); if(pr && pr.then) pr.then(res, rej); }))
+      .then(b => { spoor = b;
+        // de zelfgemaakte muziek speelde al: alsnog overvloeien naar de echte muziek
+        if(!gestopt && !echt && synthVan){ echt = true; clearInterval(timer);
+          if(finale) spoorSpeel(SPOOR_SLOT - .5, 2.5); else spoorSpeel(Math.min(90, ctx.currentTime - synthVan), 2.5); }
+      }).catch(() => { spoorMislukt = true; });
+  }catch(e){ spoorMislukt = true; }
+  const spoorSpeel = (vanaf, inVloei) => {
+    const t = ctx.currentTime;
+    if(spoorBron){ const oud = spoorBron, og = spoorGain; og.gain.cancelScheduledValues(t); og.gain.setValueAtTime(og.gain.value, t); og.gain.linearRampToValueAtTime(0, t + inVloei); try{ oud.stop(t + inVloei + .1); }catch(e){} }
+    const b = ctx.createBufferSource(), g = ctx.createGain(); b.buffer = spoor;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.25, t + inVloei);
+    b.connect(g); g.connect(master); b.start(t, vanaf); spoorBron = b; spoorGain = g;
+  };
   const plan = () => {
-    if(gestopt || finale) return;
+    if(gestopt || finale || echt) return;
     while(start + maat * MAAT < ctx.currentTime + 2.5){
       const t0 = start + maat * MAAT, a = AKK[maat % 4];
       a.pad.forEach(m => pad(m, t0, MAAT, .05));
@@ -572,10 +596,20 @@ function reisMuziek(){
   const zetGeluid = () => { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(aan && !gestopt ? VOL : 0, t + (aan ? 1.8 : .4)); };
   return {
     get aan(){ return aan; },
-    start(){ if(gestopt) return; hervat(); start = ctx.currentTime + .15; maat = 0; finale = false; filter.frequency.setValueAtTime(650, ctx.currentTime); plan(); clearInterval(timer); timer = setInterval(plan, 400); zetGeluid(); },
-    voortgang(p){ if(!finale && !gestopt) filter.frequency.setTargetAtTime(650 + 2600 * p * p, ctx.currentTime, .8); },
+    get echt(){ return echt; },   // speelt de echte muziek (dan naamsvermelding tonen)
+    start(){
+      if(gestopt) return; hervat(); finale = false; clearInterval(timer); clearTimeout(wachtTimer);
+      if(spoor){ echt = true; spoorSpeel(0, .8); zetGeluid(); return; }
+      // nog aan het laden: maximaal 6 s wachten (het begin van het filmpje is stil), anders de zelfgemaakte muziek
+      if(!spoorMislukt && !this._gewacht){ this._gewacht = Date.now(); const m = this; wachtTimer = setTimeout(function kijk(){ if(gestopt || finale) return;
+        if(spoor || spoorMislukt || Date.now() - m._gewacht > 6000) m.start(); else wachtTimer = setTimeout(kijk, 150); }, 150); return; }
+      this._gewacht = 0;
+      start = ctx.currentTime + .15; synthVan = start; maat = 0; filter.frequency.setValueAtTime(650, ctx.currentTime); plan(); timer = setInterval(plan, 400); zetGeluid();
+    },
+    voortgang(p){ if(!finale && !gestopt && !echt) filter.frequency.setTargetAtTime(650 + 2600 * p * p, ctx.currentTime, .8); },
     finale(){
-      if(finale || gestopt) return; finale = true; clearInterval(timer);
+      if(finale || gestopt) return; finale = true; clearInterval(timer); clearTimeout(wachtTimer);
+      if(spoor){ echt = true; zetGeluid(); spoorSpeel(SPOOR_SLOT - SPOOR_AANLOOP, SPOOR_AANLOOP); return; }
       const t0 = Math.max(ctx.currentTime + .05, start + maat * MAAT - MAAT * .5);   // sluit aan op de lopende maat
       filter.frequency.setTargetAtTime(4200, ctx.currentTime, .6);
       [[55, 59, 62, 67], [57, 61, 64, 69]].forEach((ak, i) => { ak.forEach(m => pad(m, t0 + i * 2.1, 2.1, .055)); bas(i ? 33 : 31, t0 + i * 2.1, 2.1, .12); });

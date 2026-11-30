@@ -3,7 +3,7 @@
 // Strategie: eerst netwerk, cache als terugval. Tijdens ontwikkelen zie je zo altijd je laatste wijziging,
 // en zonder internet werkt de app toch met de laatst geladen versie.
 // Verhoog CACHE als je de lijst met bestanden hieronder verandert.
-const CACHE = "mijn-dag-v37-c8a1f77";
+const CACHE = "mijn-dag-v38-4f2a4a7";
 const SHELL = [
   "./",
   "index.html",
@@ -61,6 +61,7 @@ const SHELL = [
   "onderdelen/herstel/deelkaart.js",
   "onderdelen/herstel/reis.js",
   "onderdelen/herstel/reis3d.js",
+  "onderdelen/herstel/reis-film.js",
   "onderdelen/herstel/meetings.js",
   "onderdelen/herstel/bespaard.js",
   "onderdelen/week/weekformulieren.js",

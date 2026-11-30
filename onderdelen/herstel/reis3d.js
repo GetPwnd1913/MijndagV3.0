@@ -16,7 +16,10 @@ function reisWebglKan(){ try{ const c = document.createElement("canvas"); return
 async function reisStart(key){
   if(reisOpen) return;
   const muziek = typeof reisMuziek === "function" ? reisMuziek() : null;   // meteen, nog binnen de tik (anders geen geluid op de iPhone)
-  if(KT_RUSTIG() || !reisWebglKan()) return openReis(key, muziek);
+  if(KT_RUSTIG()) return openReis(key, muziek);
+  // eerst de versie met echte filmbeelden (reis-film.js); lukt die niet, dan 3D, dan 2D
+  if(typeof openReisFilm === "function"){ try{ return await openReisFilm(key, muziek); }catch(e){} }
+  if(!reisWebglKan()) return openReis(key, muziek);
   try{ await openReis3D(key, muziek); }
   catch(err){ try{ if(reisOpen && reisOpen.id === "reisFilm"){ reisOpen.remove(); reisOpen = null; document.body.classList.remove("reisopen"); } }catch(e){} openReis(key, muziek); }
 }
@@ -41,7 +44,8 @@ async function openReis3D(key, muziek){
   const titelSub = el("div", "r3titels"), titelDatum = el("div", "r3titeld", vt("Behaald op ", "Achieved on ") + shortDate(key) + vt(" · één dag tegelijk", " · one day at a time"));
   titel.appendChild(titelSub); titel.appendChild(titelDatum);
   const sr = el("div", "sr-only");
-  [laag, intro, titel, x, knoppen, hint, sr].forEach(n => back.appendChild(n));
+  const bron = el("div", "reisbron", vt("Muziek: ", "Music: ") + "‘Ascension’ by Scott Buckley – CC BY 4.0 · www.scottbuckley.com.au");   // naamsvermelding (verplicht)
+  [laag, intro, titel, bron, x, knoppen, hint, sr].forEach(n => back.appendChild(n));
   const gk = reisGeluidKnop(muziek); if(gk) back.appendChild(gk);
   document.body.appendChild(back); document.body.classList.add("reisopen");
   requestAnimationFrame(() => back.classList.add("show"));
@@ -520,7 +524,7 @@ async function openReis3D(key, muziek){
     const ta = sm(.9, 2.3, eindT);
     titel.style.opacity = ta.toFixed(3); titel.style.transform = "translateX(-50%) translateY(" + Math.round((1 - ta) * 18) + "px)";
     titelSub.style.opacity = sm(1.8, 3, eindT).toFixed(3); titelDatum.style.opacity = sm(2.3, 3.4, eindT).toFixed(3);
-    if(!klaarGezet && eindT > 3.4){ klaarGezet = true; knoppen.classList.add("toon"); hint.classList.add("weg"); dicht.focus({preventScroll: true}); }
+    if(!klaarGezet && eindT > 3.4){ klaarGezet = true; knoppen.classList.add("toon"); if(muziek && muziek.echt) bron.classList.add("toon"); hint.classList.add("weg"); dicht.focus({preventScroll: true}); }
     // tekenen: scène → gloed → samenvoegen
     renderer.setRenderTarget(rtBeeld); renderer.render(scene, camera);
     helder.uniforms.t.value = rtBeeld.texture; pass(helder, rtA);
@@ -535,7 +539,7 @@ async function openReis3D(key, muziek){
     requestAnimationFrame(frame);
   };
   opruimen = () => { renderer.dispose(); [rtBeeld, rtA, rtB].forEach(r => r.dispose()); scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); };
-  opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; eindKnal = false; muziekEind = false; if(muziek) muziek.start(); klaarGezet = false; tagObj.forEach(o => o.voorbij = false); vLeven.fill(0); knoppen.classList.remove("toon"); hint.classList.remove("weg"); };
+  opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; eindKnal = false; muziekEind = false; if(muziek) muziek.start(); klaarGezet = false; tagObj.forEach(o => o.voorbij = false); vLeven.fill(0); knoppen.classList.remove("toon"); bron.classList.remove("toon"); hint.classList.remove("weg"); };
   cv.addEventListener("click", () => { const nuT = (performance.now() - t0) / 1000 + sprong; if(nuT < T_EIND) sprong += T_EIND - nuT; });
   window.__reis3d = {zetTijd: sec => { stil = sec; }, door: () => { stil = null; }, duur: () => T_EIND + 4, vakken: () => tekstVakken.map(v => [+v.van.toFixed(1), +v.lang.toFixed(1), v.n.textContent])};
   t0 = performance.now(); if(muziek) muziek.start();
