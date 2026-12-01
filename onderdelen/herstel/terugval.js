@@ -89,7 +89,7 @@ const tvGet = k => ((settings.terugval || {}).items || {})[k] || [];
 const tvNote = id => (((settings.terugval || {}).notes || {})[id] || "").trim();
 const tvStapGevuld = s => s.rows.some(r => tvGet(r.k).length) || !!tvNote(s.id);
 const tvZoneGevuld = z => tvZoneRijen(z).some(r => tvGet(r.k).length) || !!tvNote(z);
-function tvBewaar(){ settings.updated = Date.now(); local.set("settings", settings); clearTimeout(tvSaveTimer); tvSaveTimer = setTimeout(() => saveSettingsNow(), 500); if(typeof wbxCheckAf === "function") wbxCheckAf(); }
+function tvBewaar(){ settings.updated = Date.now(); local.set("settings", settings); clearTimeout(tvSaveTimer); tvSaveTimer = setTimeout(() => saveSettingsNow(), 500); if(typeof wbxCheckAf === "function") wbxCheckAf(); if(typeof zhAlsDanVernieuw === "function") zhAlsDanVernieuw(); }
 const tvKleurVandaag = () => (settings.kleuren || {})[todayKey()] || null;
 function tvZetKleur(z){
   settings.kleuren = Object.assign({}, settings.kleuren || {});
@@ -146,6 +146,7 @@ function tvPaneel(z){
   const p = el("div", "tvpaneel"); p.dataset.z = z;
   const si = tvStapVan(z);
   p.appendChild(tvZoneKop(z));
+  if(z === "rood" && typeof zhStartKnop === "function") p.appendChild(zhStartKnop());
   if(!tvZoneGevuld(z)){
     p.appendChild(el("div", "tvkop", vt("Je hebt " + TV_ZONES[z].nl.toLowerCase() + " nog niet ingevuld", "You haven't filled in " + TV_ZONES[z].en.toLowerCase() + " yet")));
     p.appendChild(note(vt("Maak de opdracht voor deze kleur. Dan staat hier precies hoe jij het herkent en wat je dan doet.", "Do the assignment for this colour. Then this shows exactly how you recognise it and what you do.")));
@@ -173,6 +174,8 @@ function tvPaneel(z){
   if(z === "oranje"){
     const wie = tvGet("aanspreken.wie");
     if(wie.length){ p.appendChild(el("div", "tvkop", vt("Vertel het aan", "Tell"))); p.appendChild(tvTags(wie)); }
+    const ad = typeof zhAlsDanOverzicht === "function" ? zhAlsDanOverzicht() : null;
+    if(ad){ p.appendChild(el("div", "tvkop", vt("Mijn als-dan plan", "My if-then plan"))); p.appendChild(ad); }
   }
   if(tvNote(z)){ const t = el("div", "tvnotitie", tvNote(z)); p.appendChild(t); }
   if(z === "rood"){
@@ -259,6 +262,7 @@ function renderTvStap(box){
   c.appendChild(tb); c.appendChild(tip);
   c.appendChild(wbxVoorbeeld("tv." + s.id));
   s.rows.forEach(r => c.appendChild(tvRij(r)));
+  if(s.id === "situaties" && typeof zhAlsDan === "function") c.appendChild(zhAlsDan());
   c.appendChild(el("div", "label", vt("Eigen aantekening", "Own notes")));
   const ta = el("textarea"); ta.value = d.notes[s.id] || ""; ta.placeholder = vt("Schrijf het in je eigen woorden (mag ook leeg blijven)…", "Write it in your own words (can stay empty)…");
   ta.setAttribute("aria-label", vt("Eigen aantekening", "Own notes"));
@@ -463,6 +467,17 @@ function renderTvOverzicht(box){
     box.appendChild(c);
   }
 
+  // als-dan plan en wat je zuchtmomenten je leren (zucht.js)
+  const ad = typeof zhAlsDanOverzicht === "function" ? zhAlsDanOverzicht() : null;
+  if(ad){
+    const c = el("div", "card");
+    c.appendChild(el("div", "qtitle", vt("Mijn als-dan plan", "My if-then plan")));
+    const nn = note(vt("Zo bereid ik me voor op situaties die gevaarlijk voor me zijn.", "This is how I prepare for situations that are risky for me.")); nn.style.margin = "2px 0 10px"; c.appendChild(nn);
+    c.appendChild(ad); box.appendChild(c);
+  }
+  if(typeof zhLeerKaart === "function"){ const zl = zhLeerKaart(); if(zl) box.appendChild(zl); }
+  if(typeof zhStartKnop === "function"){ const zk2 = el("div", "card zhkaart"); zk2.appendChild(zhStartKnop()); box.appendChild(zk2); }
+
   // de andere opdrachten als tegels
   box.appendChild(el("div", "wbgroep", vt("Meer in mijn plan", "More in my plan")));
   const grid = el("div", "tvtegels");
@@ -542,7 +557,7 @@ function tvExportSecties(){
   TV_STAPPEN.forEach((s, i) => {
     if(!tvStapGevuld(s)) return;
     out.push({z: s.zone || null, nr: i + 1, kop: s.zone ? vt("Stap " + (i + 1) + " · " + TV_ZONES[s.zone].nl + " · " + TV_ZONES[s.zone].kop, "Step " + (i + 1) + " · " + TV_ZONES[s.zone].en + " · " + TV_ZONES[s.zone].kopEn) : vt("Stap " + (i + 1), "Step " + (i + 1)),
-      titel: vt(s.t, s.te), uitleg: vt(s.tip, s.tipEn), rijen: s.rows.map(r => ({label: vt(r.l, r.le), items: tvGet(r.k).map(x => tvCap(tvT(x)))})).filter(r => r.items.length), notitie: tvNote(s.id)});
+      titel: vt(s.t, s.te), uitleg: vt(s.tip, s.tipEn), rijen: s.rows.map(r => ({label: vt(r.l, r.le), items: tvGet(r.k).map(x => tvCap(tvT(x)))})).concat(s.id === "situaties" && typeof zhAlsDanLijst === "function" ? [{label: vt("Mijn als-dan plan", "My if-then plan"), items: zhAlsDanLijst().filter(p => p[1]).map(p => vt("Als ", "If ") + tvT(p[0]) + vt(", dan ", ", then ") + p[1])}] : []).filter(r => r.items.length), notitie: tvNote(s.id)});
   });
   const cs = ((settings.sos || {}).contacts || []).filter(c => c.name || c.phone);
   if(cs.length) out.push({kop: vt("Uit mijn noodplan", "From my emergency plan"), titel: vt("Wie kan ik bellen?", "Who can I call?"),

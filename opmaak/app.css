@@ -2424,3 +2424,157 @@
   .dkladen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:var(--fs-klein);font-weight:600;background:rgba(10,12,40,.45)}
   .dkoptie{margin:4px 0 10px}
   .dkprivacy{margin-top:10px}
+
+  /* ---------- zucht-hulp (zucht.js): rustig nachtscherm met golven en ademcirkel ---------- */
+  :root{--zh-licht:#f3ecdf;--zh-zacht:rgba(243,236,223,.72);--zh-glas:rgba(255,255,255,.09);--zh-rand:rgba(255,255,255,.16);--zh-accent:#8fd6c2}
+  .zhstart{display:flex;align-items:center;gap:var(--ruimte-3);width:100%;margin-top:14px;text-align:left;font:inherit;color:#f3ecdf;cursor:pointer;
+    border:0;border-radius:var(--hoek-xl);padding:14px 16px;background:linear-gradient(135deg,var(--nacht1),var(--nacht2));box-shadow:var(--shadow);transition:transform var(--t-snel)}
+  .zhstart:active{transform:scale(.98)}
+  .zhstartic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(143,214,194,.16);color:var(--zh-accent)}
+  .zhstartic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .zhstarttx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .zhstarttx b{font-size:var(--fs-lees);font-weight:650}
+  .zhstarttx small{font-size:var(--fs-klein);color:rgba(243,236,223,.75);line-height:1.35}
+  .zhstartpijl{font-size:calc(26px*var(--ts));opacity:.7}
+  .tvpaneel .zhstart{margin:12px 0 4px}
+  .card.zhkaart{padding:6px}
+  .card.zhkaart .zhstart{margin:0}
+  html.zhopen,html.zhopen body{overflow:hidden}
+  .zhscherm{position:fixed;inset:0;z-index:440;color:var(--zh-licht);background:linear-gradient(180deg,#0a1030 0%,#18244d 55%,#22356a 100%);opacity:0;transition:opacity .45s var(--ease);overflow:auto;-webkit-overflow-scrolling:touch}
+  .zhscherm.aan{opacity:1}
+  .zhlucht{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .zhsterren i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.5;animation:zhFonkel 4.5s ease-in-out infinite}
+  @keyframes zhFonkel{50%{opacity:.12}}
+  .zhgolven{position:absolute;left:0;bottom:0;width:200%;height:26vh;min-height:140px}
+  .zhgolven path{animation:zhGolf 18s linear infinite}
+  .zhgolven .g1{fill:rgba(120,160,220,.16);animation-duration:22s}
+  .zhgolven .g2{fill:rgba(120,190,200,.18);animation-duration:16s;animation-direction:reverse}
+  .zhgolven .g3{fill:rgba(140,214,194,.20);animation-duration:12s}
+  @keyframes zhGolf{to{transform:translateX(-50%)}}
+  .zhscherm[data-stap="3"] .zhgolven{height:34vh;transition:height 2s var(--ease)}
+  .zhinhoud{position:relative;max-width:460px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(40px + 20vh)}
+  .zhboven{display:flex;align-items:center;justify-content:space-between;gap:var(--ruimte-3)}
+  .zhrond{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--zh-rand);background:var(--zh-glas);color:var(--zh-licht);cursor:pointer}
+  .zhplek{width:46px}
+  .zhstippen{display:flex;gap:6px}
+  .zhstippen i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);transition:all var(--t) var(--ease)}
+  .zhstippen i.af{background:rgba(143,214,194,.6)}
+  .zhstippen i.on{width:24px;border-radius:var(--hoek-rond);background:var(--zh-accent)}
+  .zhbelklein{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:var(--hoek-rond);background:var(--zh-accent);color:#10203a;font-weight:650;font-size:var(--fs-tekst);text-decoration:none}
+  .zhbelklein svg{fill:none;stroke:currentColor;stroke-width:2}
+  .zhstap{margin-top:7vh;animation:zhIn .5s var(--ease)}
+  @keyframes zhIn{from{opacity:0;transform:translateY(10px)}}
+  .zhkick{font-size:var(--fs-klein);font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--zh-accent)}
+  .zhstap h2{margin:8px 0 0;font:500 var(--fs-kop-xl)/1.15 var(--serif);letter-spacing:-.015em;color:var(--zh-licht);outline:none}
+  .zhsub{margin:10px 0 0;font-size:var(--fs-lees);line-height:1.55;color:var(--zh-zacht)}
+  .zhknoppen{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+  .zhhoofd,.zhlicht{min-height:54px;border-radius:18px;font:inherit;font-size:var(--fs-lees);font-weight:650;cursor:pointer}
+  .zhhoofd{border:0;background:var(--zh-licht);color:#14203f}
+  .zhlicht{border:1px solid var(--zh-rand);background:transparent;color:var(--zh-licht)}
+  .zhhoofd:active,.zhlicht:active{transform:scale(.98)}
+  .zhbel{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:8px;border-radius:16px;background:var(--zh-accent);color:#10203a;font-weight:650;font-size:var(--fs-lees);text-decoration:none}
+  /* schaal 0-10 */
+  .zhschaal{margin-top:28px;--zk:#8fd6c2;--zp:50%}
+  .zhgetal{display:flex;align-items:baseline;justify-content:center;gap:12px}
+  .zhgetal b{font:500 calc(84px*var(--ts))/1 var(--serif);color:var(--zk);transition:color var(--t);text-shadow:0 0 40px color-mix(in srgb,var(--zk) 45%,transparent)}
+  .zhgetal span{font-size:var(--fs-kop-s);color:var(--zh-zacht);min-width:7ch}
+  .zhschuif{-webkit-appearance:none;appearance:none;width:100%;height:14px;margin:22px 0 0;border-radius:var(--hoek-rond);border:0;padding:0;
+    background:linear-gradient(90deg,hsl(145 62% 58%),hsl(75 62% 58%),hsl(30 70% 58%),hsl(0 62% 60%))}
+  .zhschuif::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#fff;border:4px solid var(--zk);box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}
+  .zhschuif::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--zk);box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}
+  .zhschuif:focus-visible{outline:3px solid var(--zh-licht);outline-offset:6px}
+  .zhschaallab{display:flex;justify-content:space-between;margin-top:10px;font-size:var(--fs-klein);color:var(--zh-zacht)}
+  .zhhint p{margin:22px 0 4px;font-size:var(--fs-tekst);line-height:1.5;color:var(--zh-licht)}
+  /* HALT */
+  .zhhalt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .zhhaltknop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px;border-radius:var(--hoek-xl);border:1.5px solid var(--zh-rand);background:var(--zh-glas);color:var(--zh-licht);font:inherit;cursor:pointer;transition:all var(--t-snel)}
+  .zhhaltknop b{font-size:var(--fs-lees);font-weight:650}
+  .zhhaltic{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+  .zhhaltic svg,.zhtip svg,.zhpatroon svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .zhhaltknop.on{border-color:var(--zh-accent);background:rgba(143,214,194,.16)}
+  .zhhaltknop.on .zhhaltic{background:var(--zh-accent);color:#10203a}
+  .zhtips{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .zhtip{display:flex;gap:12px;padding:12px 14px;border-radius:var(--hoek-l);background:var(--zh-glas);border-left:4px solid var(--zh-accent);animation:zhIn .35s var(--ease)}
+  .zhtip svg{flex:none;margin-top:2px;color:var(--zh-accent)}
+  .zhtip b{display:block;font-size:var(--fs-tekst)}
+  .zhtip span{display:block;font-size:var(--fs-tekst);line-height:1.45;color:var(--zh-zacht);margin-top:2px}
+  /* film */
+  .zhfilm{display:flex;flex-direction:column;margin-top:22px;border-radius:var(--hoek-xl);overflow:hidden;background:#05081a;box-shadow:0 20px 50px -20px rgba(0,0,0,.7);animation:zhIn .45s var(--ease)}
+  .zhfilmrand{height:16px;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.22) 10px 22px,transparent 22px 30px);background-size:30px 8px;background-repeat:repeat-x;background-position:0 50%}
+  .zhfilmtx{padding:22px 20px 24px;background:linear-gradient(160deg,#1d2446,#2a2d52)}
+  .zhfilm.licht .zhfilmtx{background:linear-gradient(160deg,#f6cdc2,#fde6c3);color:#2b2118}
+  .zhfilmnr{font-size:var(--fs-klein);font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--zh-accent)}
+  .zhfilm.licht .zhfilmnr{color:#9c5420}
+  .zhfilmt{margin-top:10px;font:500 var(--fs-kop-l)/1.2 var(--serif)}
+  .zhfilmtx p{margin:10px 0 0;font-size:var(--fs-lees);line-height:1.55;opacity:.85}
+  .zhfilmtx blockquote{margin:12px 0 0;padding:10px 14px;border-left:3px solid currentColor;font:italic var(--fs-lees)/1.5 var(--serif);white-space:pre-wrap}
+  .zhtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .zhtags span{padding:5px 12px;border-radius:var(--hoek-rond);font-size:var(--fs-label);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+  .zhfilm.licht .zhtags span{background:rgba(255,255,255,.55);border-color:rgba(156,84,32,.25)}
+  /* golf: ademcirkel (4 tellen in, 6 uit) */
+  .zhtijden{display:flex;justify-content:center;gap:8px;margin-top:18px}
+  .zhtijd{min-height:40px;padding:0 16px;border-radius:var(--hoek-rond);border:1px solid var(--zh-rand);background:transparent;color:var(--zh-licht);font:inherit;font-size:var(--fs-label);cursor:pointer}
+  .zhtijd.on{background:var(--zh-licht);color:#14203f;border-color:var(--zh-licht);font-weight:650}
+  .zhadem{position:relative;width:min(240px,64vw);aspect-ratio:1;margin:30px auto 0;display:grid;place-items:center}
+  .zhadem i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(143,214,194,.35);animation:zhAdem 10s var(--ease) infinite}
+  .zhadem i.r2{inset:-14%;border-color:rgba(143,214,194,.16);animation-delay:.25s}
+  .zhkern{width:66%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    background:radial-gradient(circle at 40% 35%,rgba(170,230,212,.55),rgba(80,150,170,.25) 70%);box-shadow:0 0 60px rgba(143,214,194,.35);animation:zhAdem 10s var(--ease) infinite}
+  @keyframes zhAdem{0%{transform:scale(.72)}40%{transform:scale(1)}100%{transform:scale(.72)}}
+  .zhadem.stil i,.zhadem.stil .zhkern{animation:none;transform:scale(.86)}
+  .zhademwoord{font:500 var(--fs-kop-m)/1.1 var(--serif)}
+  .zhklok{font-size:var(--fs-tekst);font-variant-numeric:tabular-nums;color:var(--zh-zacht)}
+  .zhgolfzin{min-height:4.8em;margin:30px auto 0;max-width:340px;text-align:center;font:italic var(--fs-lees)/1.55 var(--serif);color:var(--zh-licht)}
+  .zhgolfzin.in{animation:zhIn 1.2s var(--ease)}
+  /* stap 4 en uitkomst */
+  .zhlabel{margin-top:28px;font-size:var(--fs-tekst);font-weight:600}
+  .zhchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .zhchip{min-height:40px;padding:0 14px;border-radius:var(--hoek-rond);border:1px solid var(--zh-rand);background:var(--zh-glas);color:var(--zh-licht);font:inherit;font-size:var(--fs-label);cursor:pointer}
+  .zhchip.on{background:var(--zh-accent);border-color:var(--zh-accent);color:#10203a;font-weight:600}
+  .zhchip.plus{border-style:dashed}
+  .zhinvoer{display:flex;gap:6px;flex-basis:100%}
+  .zhinvoer input{flex:1;min-width:0;min-height:42px;padding:0 14px;border-radius:var(--hoek-m);border:1px solid var(--zh-rand);background:rgba(255,255,255,.08);color:var(--zh-licht);font:inherit;font-size:var(--fs-lees)}
+  .zhinvoer input::placeholder{color:rgba(243,236,223,.5)}
+  .zhuitkomst{text-align:center;margin-bottom:6px}
+  .zhvannaar{display:inline-flex;align-items:center;gap:18px;font:500 calc(64px*var(--ts))/1 var(--serif)}
+  .zhvannaar span{font-size:.5em;color:var(--zh-zacht)}
+  .zhvannaar b:last-child{text-shadow:0 0 36px currentColor;animation:zhIn .8s var(--ease) .3s both}
+  .zhbellijst{margin-top:10px}
+  .zhbewijs{margin:22px 0 0;padding:12px 14px;border-radius:var(--hoek-l);background:var(--zh-glas);font-size:var(--fs-tekst);line-height:1.5}
+  /* wat je zuchtmomenten je leren */
+  .zhleerstat{display:flex;align-items:center;justify-content:center;gap:var(--ruimte-6);margin:16px 0 6px;text-align:center}
+  .zhleerstat b{display:block;font:500 var(--fs-kop-xl)/1 var(--serif);color:var(--muted)}
+  .zhleerstat .na b{color:var(--tv-groen)}
+  .zhleerstat small{font-size:var(--fs-klein);color:var(--muted)}
+  .zhleerpijl{font-size:var(--fs-kop-m);color:var(--muted)}
+  .zhgrafiek{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:14px;padding:0 2px}
+  .zhkolom{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .zhpaar{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+  .zhpaar i{width:42%;max-width:14px;border-radius:5px 5px 2px 2px}
+  .zhpaar i.v{background:color-mix(in srgb,var(--muted) 50%,transparent)}
+  .zhkolom small{font-size:var(--fs-bijschrift);color:var(--muted);white-space:nowrap}
+  .zhlegenda{display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:var(--fs-klein);color:var(--muted)}
+  .zhlegenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .zhlegenda .v::before{background:color-mix(in srgb,var(--muted) 50%,transparent)}
+  .zhlegenda .n::before{background:var(--tv-groen)}
+  .zhpatronen{display:flex;flex-direction:column;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .zhpatroon{display:flex;gap:12px;align-items:flex-start}
+  .zhpatroon > svg{flex:none;margin-top:2px;color:var(--accent)}
+  .zhpatroon small{display:block;font-size:var(--fs-klein);color:var(--muted);margin-bottom:5px;font-weight:600}
+  /* als-dan plan */
+  .zhalsdan{margin-top:6px}
+  .zhalsdanrij,.zhalsdanitem{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:12px 14px;border-radius:var(--hoek-l);background:var(--field);border:1px solid var(--line);border-left:4px solid var(--tv-oranje)}
+  .zhals,.zhdan{display:flex;gap:8px;align-items:baseline}
+  .zhals small,.zhdan small{flex:none;min-width:3ch;font-size:var(--fs-klein);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tv-oranje)}
+  .zhdan small{color:var(--tv-groen)}
+  .zhals b{font-size:var(--fs-tekst)}
+  .zhdan span{font-size:var(--fs-tekst);line-height:1.45;white-space:pre-wrap}
+  .zhalsdanrij .zhdan{align-items:flex-start}
+  .zhalsdanrij .zhdan small{margin-top:10px}
+  .zhalsdanrij textarea{flex:1;min-height:76px;margin:0;resize:none;overflow:hidden}
+  .zhalsdanlijst .zhalsdanitem:first-child{margin-top:0}
+  .tvpaneel .zhalsdanitem{background:var(--card)}
+  @media (prefers-reduced-motion:reduce){
+    .zhgolven path,.zhsterren i,.zhadem i,.zhkern,.zhstap,.zhtip,.zhfilm,.zhgolfzin.in,.zhvannaar b:last-child{animation:none!important}
+    .zhscherm{transition-duration:.01ms}
+  }

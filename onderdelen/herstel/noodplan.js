@@ -108,6 +108,7 @@ function renderSos(){
   calm.appendChild(el("div", "qtitle", vt("Zucht? Dit is je plan", "Craving? This is your plan")));
   const ct = note(vt("Je hebt dit plan gemaakt op een moment dat je helder was. Vertrouw daar nu op. Begin bij stap 1, neem de tijd en bel iemand als je merkt dat het niet zakt. Je hoeft het niet alleen te doen.", "You made this plan at a moment when you were clear-headed. Trust that now. Start at step 1, take your time and call someone if you notice it isn't easing. You don't have to do it alone."));
   ct.style.marginTop = "6px"; calm.appendChild(ct);
+  calm.appendChild(zhStartKnop());
   box.appendChild(calm);
   box.appendChild(quotesCard());
   box.appendChild(tvNuCard());
@@ -142,6 +143,7 @@ function renderSos(){
     t.style.marginTop = "6px"; c.appendChild(t);
     const b = el("button", "primary", vt("Mijn noodplan maken", "Make my emergency plan")); b.type = "button"; b.style.marginTop = "12px"; b.onclick = startSosEdit;
     c.appendChild(b); box.appendChild(c);
+    const zl0 = zhLeerKaart(); if(zl0) box.appendChild(zl0);
     box.appendChild(potCard());
     const nm0 = nextMeetingCard(); if(nm0) box.appendChild(nm0);
   } else {
@@ -165,6 +167,7 @@ function renderSos(){
       const t = el("div", null, reason); t.style.cssText = "white-space:pre-wrap;margin-top:8px;font-size:calc(17px*var(--ts))"; c.appendChild(t);
       box.appendChild(c);
     }
+    const zl = zhLeerKaart(); if(zl) box.appendChild(zl);
     box.appendChild(potCard());
     const b = el("button", "ghost", vt("Noodplan aanpassen", "Edit emergency plan")); b.type = "button"; b.onclick = startSosEdit;
     const nm = nextMeetingCard(); if(nm) box.appendChild(nm);
