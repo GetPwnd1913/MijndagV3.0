@@ -7,7 +7,7 @@
 // (dagen clean, dagbeschouwingen, meetings) en "Op naar <volgend jaar>". Bij de intro gaat er ook al een pijl de lucht in.
 // Openen: een kaart op het beginscherm van 1 december t/m 31 januari (renderJaarKaart) en knoppen in Eerdere dagen
 // (jaarKnoppen), voor elk jaar met minstens JAAR_MIN dagbeschouwingen.
-// Zonder film (geen internet, claude.ai zonder toegang) een melding; er is geen 3D-versie van het jaar.
+// Zonder film (geen internet) een melding; er is geen 3D-versie van het jaar.
 const JAAR_MIN = 7;
 const JAAR_DELEN = [   // seizoen, maanden, begin in de film (s)
   {naam: ["Winter", "Winter"], m: [1, 2, 12], film: 11.6},

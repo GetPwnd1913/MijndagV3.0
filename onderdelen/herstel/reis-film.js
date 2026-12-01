@@ -10,7 +10,7 @@
 // De speler zelf (filmSpelen) wordt ook gebruikt voor "Jouw jaar" (jaar-film.js).
 // Lukt laden of afspelen niet, dan gooit filmSpelen een fout en neemt reisStart de 3D-versie (reis3d.js).
 // Testhaakje: window.__reisFilm = {zetTijd(sec), door(), duur(), vakken(), seizoen}.
-const REIS_FILM_MAP = "film/";   // bouw-artifact.py vervangt dit door het CDN
+const REIS_FILM_MAP = "film/";   // bouw-los-bestand.py vervangt dit door het CDN
 // introTot: einde van de intro; eindVan: begin van de zonsopkomst aan het eind; lengte: hele film (s)
 const REIS_FILMS = {
   zomer:  {bestand: "reis.mp4",        introTot: 3.4, eindVan: 45.6, lengte: 55.6},   // mist, bosweg, velden, zon boven de bergen
@@ -88,7 +88,7 @@ async function openReisFilm(key, muziek){
 const FILM_VLUCHT = 2.9;
 async function filmSpelen(o, muziek){
   const RF = o.rf;
-  const film = await reisFilmOphalen(RF);   // geen film (bijv. op claude.ai)? Dan meteen een fout, nog zonder scherm
+  const film = await reisFilmOphalen(RF);   // geen film (bijv. geen internet)? Dan meteen een fout, nog zonder scherm
   if(reisOpen) return;
   const back = el("div", "reisfilm reis3d reisvideo"); back.id = "reisFilm"; reisOpen = back;
   back.setAttribute("role", "dialog"); back.setAttribute("aria-modal", "true"); back.setAttribute("aria-label", o.aria);

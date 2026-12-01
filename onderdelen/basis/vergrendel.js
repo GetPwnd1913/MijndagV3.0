@@ -4,7 +4,7 @@
 // Beschermt tegen iemand die even in je telefoon kijkt; het versleutelt je gegevens NIET.
 // - De pincode zelf wordt nooit bewaard: alleen een zout + PBKDF2-hash (WebCrypto, SHA-256, veel rondes).
 // - Eigen sleutel "dagbeschouwing:lock" in localStorage, dus NIET in settings: zo gaat hij niet mee in de back-up
-//   en niet naar claude.ai. Een back-up terugzetten raakt het slot niet.
+//  . Een back-up terugzetten raakt het slot niet.
 // - Foute pogingen: na 5 keer moet je wachten (30 s, daarna 1 min, 2 min, ... tot 1 uur); dat staat in dezelfde sleutel.
 // - De inhoud van de app is al onzichtbaar vóór dit script draait (html[data-slot], gezet door het scriptje in <head>).
 // - Uitbreidbaar: ontgrendelen loopt via slotOpen(); een andere manier (bv. Face ID) kan later dezelfde functie aanroepen.
@@ -157,8 +157,6 @@ function slotVergeten(binnen, terug){
   nee.onclick = () => { binnen.classList.remove("wis"); binnen.innerHTML = ""; bewaar.forEach(n => binnen.appendChild(n)); terug(); };
   ja.onclick = async () => {
     nee.disabled = ja.disabled = true; ja.textContent = vt("Bezig met wissen…", "Deleting…");
-    // op claude.ai eerst de verbinding met je opslag afwachten, anders blijven daar gegevens staan
-    for(let i = 0; i < 40 && typeof dbState !== "undefined" && dbState === "pending"; i++) await new Promise(r => setTimeout(r, 250));
     try{ await wisAlleGegevens(); }catch(e){}
     slotSchrijf(null);
     location.reload();

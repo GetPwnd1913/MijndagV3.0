@@ -202,7 +202,7 @@ function openDeelkaart(key){
     const naam = vt("Mijlpaal ", "Milestone ") + key + ".png";
     try{
       const file = new File([blob], naam, {type: "image/png"});
-      if(!(window.claude && window.claude.use) && navigator.canShare && navigator.share && navigator.canShare({files: [file]})) await navigator.share({files: [file]});
+      if(navigator.canShare && navigator.share && navigator.canShare({files: [file]})) await navigator.share({files: [file]});
       else await offerFile(naam, blob, "image/png");
     }catch(e){ if(!(e && (e.name === "AbortError" || e.code === "declined"))) toast(vt("Delen lukte niet. Probeer het nog eens.", "Sharing did not work. Please try again."), true); }
   };

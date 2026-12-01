@@ -170,7 +170,7 @@ function parseJftEn(lines){
 function loadScript(src){
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 }
-// pdf.js laden (één keer); ook gebruikt door het bestandsvoorbeeld (bekijken.js). bouw-artifact.py vervangt het pad hieronder.
+// pdf.js laden (één keer); ook gebruikt door het bestandsvoorbeeld (bekijken.js). bouw-los-bestand.py vervangt het pad hieronder.
 async function pdfjsLaden(){
   const base = "externe-bibliotheken/pdf-lezer/";
   if(!window.pdfjsLib){ await loadScript(base+"pdf.min.js"); await loadScript(base+"pdf.worker.min.js"); }

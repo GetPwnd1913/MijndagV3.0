@@ -1,8 +1,6 @@
 // © 2026 Roy van Dalem. Alle rechten voorbehouden.
 // ---------- Word file ----------
 async function offerFile(filename, data, mime){
-  const dl = (window.claude && window.claude.use) ? await window.claude.use("downloads") : null;
-  if(dl) return dl.save({filename, data});
   const blob = data instanceof Blob ? data : new Blob([data], {type: mime});
   // Deelmenu alleen op telefoon/tablet (touch). Op een computer gewoon downloaden:
   // Windows ondersteunt navigator.share ook, maar dan opent het Windows-deelvenster in plaats van een download.

@@ -102,7 +102,7 @@ async function talkVerstuur(){
   const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   try{
     const file = new File([pdf], bestand, {type: "application/pdf"});
-    if(touch && !(window.claude && window.claude.use) && navigator.canShare && navigator.share && navigator.canShare({files: [file]})){
+    if(touch && navigator.canShare && navigator.share && navigator.canShare({files: [file]})){
       await navigator.share({files: [file], title: onderwerp, text: tekst});
     } else {
       await offerFile(bestand, pdf, "application/pdf");

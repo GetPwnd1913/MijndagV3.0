@@ -8,7 +8,7 @@
 // Teksten, namen en de titel zijn gewone HTML over het beeld heen (scherp, Fraunces/Figtree).
 // Testhaakje: window.__reis3d = {zetTijd(sec), duur()}.
 async function threeLaden(){
-  const base = "externe-bibliotheken/three/";   // bouw-artifact.py vervangt dit pad door het CDN
+  const base = "externe-bibliotheken/three/";   // bouw-los-bestand.py vervangt dit pad door het CDN
   if(!window.THREE) await loadScript(base + "three.min.js");
   return window.THREE;
 }

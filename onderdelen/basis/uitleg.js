@@ -4,15 +4,12 @@
 // Verschijnt één keer op een nieuw toestel (nog geen naam, cleandatum of ingevulde dagen) en niet meer als
 // settings.uitleg = true. Bestaande gebruikers met gegevens zien hem niet. Opnieuw te openen via het menu (groep App).
 function uitlegStappen(){
-  const ca = typeof opClaudeAi === "function" && opClaudeAi();
   return [
     {titel: vt("Welkom bij Mijn dag", "Welcome to My day"), beeld: "book",
      tekst: vt("Mijn dag is een dagboek voor je herstel. Elke dag vul je een korte dagbeschouwing in. Daarnaast vind je hier je dagplanning, je noodplan, de weekformulieren en overzichten van hoe het met je gaat.",
                "My day is a journal for your recovery. Every day you fill in a short daily reflection. You will also find your day planning, your emergency plan, the weekly forms and overviews of how you are doing.")},
     {titel: vt("Je gegevens blijven bij jou", "Your data stays with you"), beeld: "calendar",
-     tekst: ca ? vt("Alles wat je invult, staat in deze browser en in je eigen claude.ai-account. Niet op een andere server en niet bij de maker van de app.",
-                    "Everything you enter is kept in this browser and in your own claude.ai account. Not on any other server and not with the maker of the app.")
-               : vt("Alles wat je invult, staat alleen op dit toestel, in deze app. Niet op een server en niet bij de maker van de app. Ga je naar een ander toestel of wis je je browsergegevens, dan ben je het kwijt.",
+     tekst: vt("Alles wat je invult, staat alleen op dit toestel, in deze app. Niet op een server en niet bij de maker van de app. Ga je naar een ander toestel of wis je je browsergegevens, dan ben je het kwijt.",
                     "Everything you enter is kept only on this device, in this app. Not on a server and not with the maker of the app. If you switch to another device or clear your browser data, it is gone.")},
     {titel: vt("Maak af en toe een back-up", "Make a backup now and then"), beeld: "week",
      tekst: vt("Een back-up is één bestand met al je dagen en instellingen. Je maakt hem via het menu › Back-up. Bewaar hem op een veilige plek, bijvoorbeeld in iCloud Drive of in je mail. De app herinnert je er om de twee weken aan.",

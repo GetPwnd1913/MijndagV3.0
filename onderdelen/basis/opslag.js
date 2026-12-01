@@ -17,21 +17,8 @@ function baseStatus(){
   return vt("Verbinden…", "Connecting…");
 }
 
-async function initDb(){
-  try{
-    if(!window.claude || !window.claude.use){ dbState="off"; return; }
-    const timeout = new Promise(r=>setTimeout(()=>r(null),10000));
-    const db = await Promise.race([window.claude.use("db"), timeout]);
-    const user = db ? await Promise.race([window.claude.use("user"), timeout]) : null;
-    const id = user ? await user.id() : null;
-    if(db && id){
-      const root = db.doc("data/users/"+id+"/dagbeschouwing");
-      col = root.collection("dagen");
-      setDoc = db.doc("data/users/"+id+"/instellingen");
-      dbState="on";
-    } else dbState="off";
-  }catch(e){ dbState="off"; col=null; setDoc=null; }
-}
+// geen externe opslag: alles staat in localStorage. Een toekomstige backend vult hier col/setDoc in.
+async function initDb(){ dbState = "off"; }
 
 async function syncSettings(){
   if(!setDoc) return;
@@ -47,7 +34,7 @@ async function syncSettings(){
 
 // ---------- alles wissen ----------
 // Wist alle gegevens van de app: alle localStorage-keys die met "dagbeschouwing:" beginnen (dagen, instellingen
-// met taal en thema, back-updatum, Alleen voor vandaag, ...) en op claude.ai ook je eigen opslag (dagen + instellingen).
+// met taal en thema, back-updatum, Alleen voor vandaag, ...) en, als er ooit een backend is, ook die opslag (col/setDoc).
 // De caches van de service worker blijven staan: dat zijn alleen de app-bestanden, geen gegevens.
 async function wisAlleGegevens(){
   let gelukt = true;

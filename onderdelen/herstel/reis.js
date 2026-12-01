@@ -515,7 +515,7 @@ window.__reis = {open: k => openReis(k)};
 // de klank (het filter gaat open, zoals de zon opkomt). Bij de mijlpaal: G, A en een lang D-akkoord met klokjes.
 // Moet beginnen vanuit een tik (anders mag de iPhone geen geluid maken): reisStart maakt hem meteen aan.
 // Aan/uit wordt onthouden (dagbeschouwing:reisGeluid).
-const REIS_MUZIEK = "film/muziek.m4a";   // bouw-artifact.py kan dit vervangen
+const REIS_MUZIEK = "film/muziek.m4a";   // bouw-los-bestand.py kan dit vervangen
 function reisMuziek(){
   const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
   let ctx; try{ ctx = new AC(); }catch(e){ return null; }
