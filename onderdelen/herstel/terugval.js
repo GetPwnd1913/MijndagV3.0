@@ -475,6 +475,7 @@ function renderTvOverzicht(box){
     const nn = note(vt("Zo bereid ik me voor op situaties die gevaarlijk voor me zijn.", "This is how I prepare for situations that are risky for me.")); nn.style.margin = "2px 0 10px"; c.appendChild(nn);
     c.appendChild(ad); box.appendChild(c);
   }
+  if(typeof fdKaart === "function"){ const fk = fdKaart(); if(fk) box.appendChild(fk); }   // december: feestdagenplan
   if(typeof zhLeerKaart === "function"){ const zl = zhLeerKaart(); if(zl) box.appendChild(zl); }
   if(typeof zhStartKnop === "function"){ const zk2 = el("div", "card zhkaart"); zk2.appendChild(zhStartKnop()); box.appendChild(zk2); }
 

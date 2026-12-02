@@ -112,6 +112,7 @@ function renderSos(){
   box.appendChild(calm);
   box.appendChild(quotesCard());
   box.appendChild(tvNuCard());
+  const fdk = typeof fdKaart === "function" ? fdKaart() : null; if(fdk) box.appendChild(fdk);   // december: feestdagenplan
 
   const contactCard = () => {
     const all = contacts;

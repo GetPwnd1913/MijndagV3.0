@@ -2578,3 +2578,32 @@
     .zhgolven path,.zhsterren i,.zhadem i,.zhkern,.zhstap,.zhtip,.zhfilm,.zhgolfzin.in,.zhvannaar b:last-child{animation:none!important}
     .zhscherm{transition-duration:.01ms}
   }
+
+  /* ---------- feestdagenplan (feestdagen.js) ---------- */
+  html.fdopen,html.fdopen body{overflow:hidden}
+  .fdscherm{position:fixed;inset:0;z-index:420;background:var(--bg);color:var(--ink);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;opacity:0;transform:translateY(12px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+  .fdscherm.aan{opacity:1;transform:none}
+  .fdinhoud{max-width:620px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) var(--ruimte-4) calc(40px + env(safe-area-inset-bottom))}
+  .fdboven{display:flex;justify-content:flex-end}
+  .fdkop{display:flex;gap:14px;align-items:flex-start;margin:4px 0 18px}
+  .fdkop .fdic{flex:none;padding:8px;width:56px!important;height:56px!important;border-radius:var(--hoek-xl);background:color-mix(in srgb,var(--tv-rood) 12%,var(--card));color:var(--tv-rood)}
+  .fdkop h2{margin:2px 0 0;font:600 var(--fs-kop-l)/1.15 var(--serif);outline:none}
+  .fdkop p{margin:6px 0 0;font-size:var(--fs-tekst);line-height:1.5;color:var(--muted)}
+  .fdtabs{grid-template-columns:repeat(2,1fr);margin-bottom:var(--ruimte-4)}
+  .fdtabs .tvtab{gap:6px}
+  .fdvink{color:var(--tv-groen)}
+  .fdveld textarea{min-height:72px}
+  .fdbewaard{text-align:center;margin-top:14px}
+  .fdkaart{border-left:5px solid var(--tv-rood)}
+  .fdkaartkop{display:flex;gap:12px;align-items:center}
+  .fdkaartkop .fdic{flex:none;color:var(--tv-rood)}
+  .fdkaartkop small{display:block;font-size:var(--fs-klein);color:var(--muted);margin-top:2px}
+  .fdregel{margin-top:10px}
+  .fdregel > small{display:block;font-size:var(--fs-klein);font-weight:600;color:var(--muted);margin-bottom:4px}
+  .fdregel > span{font-size:var(--fs-tekst);line-height:1.45;white-space:pre-wrap}
+  .fdbellen{display:flex;flex-wrap:wrap;gap:6px}
+  .fdbel{text-decoration:none;background:var(--accent);border-color:var(--accent);color:var(--op-accent);font-weight:600}
+  .fdmeld{display:flex;gap:12px;align-items:flex-start}
+  .fdmeld .fdic{flex:none;margin-top:2px;color:var(--tv-rood)}
+  .fdmeld .note{margin-top:4px}
+  @media (prefers-reduced-motion:reduce){.fdscherm{transition-duration:.01ms;transform:none}}

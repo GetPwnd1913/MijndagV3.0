@@ -44,8 +44,8 @@ function renderDbKnop(){
   renderDagRing();
 }
 
-// meldingen (weekterugblik, back-up, weekformulieren) samen in één regel; kopje "Vandaag" alleen als er iets staat
-const MELD_IDS = ["reviewBanner", "backupBanner", "wfRemind"], VANDAAG_IDS = ["talkHerinnering", "meetToday", "planCard", "goalsMini", "bespaardKaart"];
+// meldingen (feestdagen, weekterugblik, back-up, weekformulieren) samen in één regel; kopje "Vandaag" alleen als er iets staat
+const MELD_IDS = ["feestRemind", "reviewBanner", "backupBanner", "wfRemind"], VANDAAG_IDS = ["talkHerinnering", "meetToday", "planCard", "goalsMini", "bespaardKaart"];
 function renderMeldingen(){
   const rij = $("meldRij"), box = $("meldBox"); if(!rij) return;
   const n = MELD_IDS.filter(id => !$(id).classList.contains("hidden")).length;
@@ -99,6 +99,7 @@ function renderHome(){
   if(typeof renderTvSein === "function") renderTvSein();
   if(typeof renderBespaard === "function") renderBespaard();
   if(typeof renderTalkHerinnering === "function") renderTalkHerinnering();
+  if(typeof renderFeestMelding === "function") renderFeestMelding();   // december: feestdagenplan (feestdagen.js), alleen als melding
   renderMeldingen();
   renderIntro();
 }
