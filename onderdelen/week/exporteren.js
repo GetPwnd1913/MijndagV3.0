@@ -369,6 +369,10 @@ const wfsMid = cell => !!cell.c && !cell.list && !cell.lines && !String(cell.t =
 // rijen met de vaste kop van het formulier ervoor (alleen de weekendvoorbespreking heeft naam en datum in de tabel)
 const wfsRows = (wk, id) => (id === "wv" ? [{who: 1, cells: [{t: [vt("Weekendvoorbespreking van:  ", "Weekend plan of:  "), settings.naam || ""], span: 3}, {t: [vt("Datum:  ", "Date:  "), wfDateText(wk, id)]}]}] : []).concat(wfRows(wk, id));
 const wfsNiet = v => v === "Ja / Nee" || v === "Yes / No";
+// ingevulde tekst als opsomming, zoals in de dagbeschouwing: elke niet-lege regel een bolletje; een eigen "-" of "•" ervoor valt weg
+const wfsPunten = t => String(t == null ? "" : t).split("\n").map(l => l.trim()).filter(Boolean).map(l => exportOpsomming(l) || l);
+// een cel met alleen ingevulde tekst (geen vraag, getal, ja/nee, lijst of label met antwoord)
+const wfsVrij = (cell, first, row) => !first && !row.who && !row.head && !cell.c && !cell.list && !cell.lines && !("sub" in cell) && !Array.isArray(cell.t);
 const wfsJa = v => v === "ja" || v === "yes", wfsNee = v => v === "nee" || v === "no";
 
 function wfStyledXml(wk, id, withLogo){
@@ -414,7 +418,9 @@ function wfStyledXml(wk, id, withLogo){
     if(cell.lines) return cell.lines.map(([l, v]) => p(r(l, {sz: 18, c: GRAY}) + (v ? r(v, {sz: 20}) : ""), {after: 30})).join("");
     const yn = wfsYn(cell);
     if(yn) return p((yn[0] ? r(yn[0], {sz: 19}) : "") + r(yn[1], {b: 1, sz: w < 1200 ? 18 : 20, c: wfsNiet(yn[1]) ? GRAY : TH.hex}), jc);
-    if("sub" in cell) return lines(cell.t, {sz: 18, c: wfsLeeg(cell) ? "A9ADAB" : GRAY, i: cell.i}, {after: 30}) + lines(cell.sub, {sz: 21});
+    const punt = t => p(r("•", {b: 1, c: TH.hex, sz: 20}) + r("  " + t, {sz: 21}), {ind: 220, hang: 220, after: 30});
+    if("sub" in cell) return lines(cell.t, {sz: 18, c: wfsLeeg(cell) ? "A9ADAB" : GRAY, i: cell.i}, {after: 30}) + wfsPunten(cell.sub).map(punt).join("");
+    if(wfsVrij(cell, first, row)) return wfsPunten(cell.t).map(punt).join("") || p("");
     return lines(cell.t, {sz: 21, i: cell.i}, jc);
   };
   let rows = "";
@@ -483,7 +489,9 @@ function wfStyledPdf(wk, id){
     if(cell.lines){ const out = []; cell.lines.forEach(([l, v]) => mixed(l, "F1", 9, MUT, v, "F1", 10, INK, iw, 12.5).forEach(x => out.push(x))); return out; }
     const yn = wfsYn(cell);
     if(yn) return mixed(yn[0], "F1", 9.5, INK, yn[1], "F2", 9.5, wfsNiet(yn[1]) ? MUT : TH.rgb, iw, 13);
-    if("sub" in cell){ const out = plain(cell.t, 9, cell.i ? "F3" : "F1", wfsLeeg(cell) ? [0.66, 0.68, 0.67] : MUT, iw, 12); if(cell.sub) plain(cell.sub, 10, "F1", INK, iw, 13).forEach(x => out.push(x)); return out; }
+    const punten = (t, out) => { wfsPunten(t).forEach(l => wrap(l, 10, false, iw - 10).forEach((x, j) => out.push({segs: [{t: x, f: "F1", s: 10, c: INK, x: 10}], lh: 13, bullet: j === 0}))); return out; };
+    if("sub" in cell) return punten(cell.sub, plain(cell.t, 9, cell.i ? "F3" : "F1", wfsLeeg(cell) ? [0.66, 0.68, 0.67] : MUT, iw, 12));
+    if(wfsVrij(cell, first, row)) return punten(cell.t, []);
     const out = plain(cell.t, 10, cell.i ? "F3" : "F1", INK, iw, 13);
     return out.length === 1 && out[0].segs[0].t === "" ? [] : out;
   };
