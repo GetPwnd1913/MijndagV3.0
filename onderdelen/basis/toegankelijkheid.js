@@ -44,7 +44,9 @@ function a11yBijwerken(root){
 // het bovenste open venster (of null)
 function a11yBovenste(){
   const slot = $("vergrendel"); if(slot && document.documentElement.hasAttribute("data-slot")) return slot;
-  const dlg = [...document.querySelectorAll("body > .dlgback, body > [role=dialog][aria-modal=true]")].filter(d => d.id !== "vergrendel" && !d.classList.contains("weg") && !d.classList.contains("overlay") && getComputedStyle(d).display !== "none").pop(); if(dlg) return dlg;
+  const dlg = [...document.querySelectorAll("body > .dlgback, body > [role=dialog][aria-modal=true]")].filter(d => d.id !== "vergrendel" && !d.classList.contains("weg") && !d.classList.contains("overlay") && getComputedStyle(d).display !== "none")
+    // het venster dat echt bovenop ligt (hoogste z-index; bij gelijke hoogte het laatst geopende), bijv. het jaarfilmpje boven een mijlpaalscherm
+    .map((d, i) => ({d, i, z: parseInt(getComputedStyle(d).zIndex) || 0})).sort((a, b) => a.z - b.z || a.i - b.i).map(x => x.d).pop(); if(dlg) return dlg;
   const ov = [...document.querySelectorAll(".overlay.show")];
   if(ov.length) return ov.sort((a, b) => (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0)).pop();
   const dr = $("drawer"); if(dr && dr.classList.contains("open")) return dr;

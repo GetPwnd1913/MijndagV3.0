@@ -2192,18 +2192,6 @@
   .rvladen{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.7);font-size:var(--fs-klein);pointer-events:none}
   .reisbron{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;font-size:calc(12px*var(--ts));color:rgba(255,255,255,.62);opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.6)}
   .reisbron.toon{opacity:1}
-  .rveind.rveindgetal{bottom:auto;top:36%;width:92vw;text-align:center}
-  /* totalen in het eindbeeld van "Jouw jaar": grootte naar breedte én hoogte, op een breed scherm naast elkaar (nooit achter de knoppen) */
-  .rveindgetal .rvgetallen{gap:min(18px,2vh)}
-  .rveindgetal .rvgetal{font-size:clamp(36px,min(18vw,8.5vh),96px)}
-  .rveindgetal .rvrij+.rvrij .rvgetal{font-size:clamp(30px,min(12vw,6vh),68px)}
-  .rveindgetal .rveenheid{font-size:calc(14px*var(--ts))}
-  @media (min-aspect-ratio:4/3){
-    .rveind.rveindgetal{top:auto;bottom:calc(150px + env(safe-area-inset-bottom))}
-    .rveindgetal .rvgetallen{flex-direction:row;justify-content:center;align-items:flex-end;gap:min(7vw,90px)}
-    .rveindgetal .rvgetal,.rveindgetal .rvrij+.rvrij .rvgetal{font-size:clamp(40px,min(9vw,13vh),104px)}
-  }
-  .rveind.rveindgetal::before{content:"";position:absolute;inset:-18% 4%;z-index:-1;background:radial-gradient(closest-side,rgba(5,8,26,.62),rgba(5,8,26,0))}
   .jaarkaart{margin:0 0 var(--ruimte-4);padding:18px 18px 16px;border-radius:var(--radius);color:#fff;
     background:linear-gradient(135deg,#141a3e,#3a2a6a 55%,#b0617a);box-shadow:0 14px 34px -16px rgba(40,30,110,.8)}
   .jaarkaartt{font-family:var(--serif);font-weight:600;font-size:calc(24px*var(--ts));line-height:1.15}
@@ -2607,3 +2595,59 @@
   .fdmeld .fdic{flex:none;margin-top:2px;color:var(--tv-rood)}
   .fdmeld .note{margin-top:4px}
   @media (prefers-reduced-motion:reduce){.fdscherm{transition-duration:.01ms;transform:none}}
+
+  /* ---------- "Jouw jaar" over oud en nieuw (jaar-film.js): alles getekend op een canvas, tekst er rustig overheen ---------- */
+  .jfscherm{position:fixed;inset:0;z-index:465;background:#04061a;color:#fff7e8;opacity:0;transition:opacity .45s var(--ease);overflow:hidden;touch-action:manipulation}
+  .jfscherm.toon{opacity:1}
+  .jfdoek{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .jfflits{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#fff 0,#ffe7b0 35%,rgba(255,200,120,.3) 70%,rgba(255,200,120,0) 100%)}
+  .jfflits.aan{animation:jfFlits 1.3s ease-out forwards}
+  @keyframes jfFlits{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
+  /* letters één voor één, van vaag naar scherp */
+  .jfl{display:inline-block;white-space:pre;opacity:0;filter:blur(8px);transform:translateY(.35em) scale(1.15)}
+  .jfblok.in .jfl{animation:jfLetter .9s var(--ease) forwards;animation-delay:calc(var(--i) * 55ms)}
+  @keyframes jfLetter{to{opacity:1;filter:blur(0);transform:none}}
+  /* glanzend goud */
+  .jfgoud{background:linear-gradient(100deg,#b8862b 0%,#ffe7a6 22%,#fff8e3 30%,#f4c45f 45%,#c8902e 62%,#ffe9b0 80%,#b8862b 100%);background-size:250% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:jfGlans 5s linear infinite;filter:drop-shadow(0 0 18px rgba(255,200,110,.45))}
+  .jfgoudrij{filter:drop-shadow(0 0 18px rgba(255,200,110,.45))}
+  .jfgoudrij .jfgoud{filter:none}
+  @keyframes jfGlans{to{background-position:-250% 0}}
+  .jftekst{position:absolute;inset:0;pointer-events:none}
+  .jfblok{position:absolute;left:50%;width:min(88vw,620px);text-align:center;opacity:0;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .jfmidden{top:44%}
+  .jfboven{top:calc(16% + env(safe-area-inset-top))}
+  .jfonder{top:76%}
+  .jfonderwelkom{top:72%}
+  .jfklein{font-size:calc(15px*var(--ts));letter-spacing:.2em;text-transform:uppercase;color:rgba(255,236,205,.8)}
+  .jfgroot{font:600 clamp(76px,min(26vw,18vh),180px)/1 var(--serif);letter-spacing:-.02em;margin-top:6px}
+  .jfgetal{display:block;font:600 clamp(70px,min(26vw,16vh),150px)/1 var(--serif);color:#ffe2a8}
+  .jflabel{font-size:clamp(18px,4.6vw,26px);margin-top:8px}
+  .jfsub{font-size:calc(15px*var(--ts));color:rgba(255,240,220,.75);margin-top:8px;line-height:1.45}
+  .jfzin{font:italic 500 clamp(21px,5.6vw,32px)/1.35 var(--serif)}
+  .jfkop{font:500 clamp(24px,6.4vw,38px)/1.2 var(--serif)}
+  .jfwelkom{font:600 clamp(54px,17vw,120px)/1.05 var(--serif);color:#ffe9bd}
+  .jfteller{position:absolute;left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(90vw,560px);text-align:center;opacity:0;font-size:clamp(17px,4.4vw,22px);color:rgba(255,244,226,.9);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+  .jfteller b{font:600 clamp(26px,7vw,38px) var(--serif);color:#ffe2a8;font-variant-numeric:tabular-nums}
+  .jfaftel{position:absolute;left:50%;top:calc(19% + env(safe-area-inset-top));opacity:0;font:600 clamp(64px,20vw,130px)/1 var(--serif);color:#fff;text-shadow:0 0 40px rgba(255,220,160,.8),0 0 90px rgba(255,180,90,.5);font-variant-numeric:tabular-nums}
+  .jfbalk{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 0;z-index:2}
+  .jfrechts{display:flex;gap:10px}
+  .jfknop{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .jfknop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .jfknop:focus-visible,.jfknoptekst:focus-visible{outline:3px solid #ffe2a8;outline-offset:3px}
+  .jfscherm.gepauzeerd .jfdoek{filter:brightness(.8)}
+  .jfwens,.jfeind{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,520px);text-align:center;z-index:2;animation:jfIn .8s var(--ease)}
+  @keyframes jfIn{from{opacity:0;transform:translate(-50%,-46%)}}
+  .jfwens::before,.jfeind::before{content:"";position:absolute;inset:-30% -12%;z-index:-1;background:radial-gradient(closest-side,rgba(4,6,26,.78),rgba(4,6,26,0))}
+  .jfwensin{width:100%;margin-top:18px;min-height:84px;border-radius:var(--hoek-xl);border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:var(--fs-lees);padding:14px;resize:none}
+  .jfwensin::placeholder{color:rgba(255,240,220,.55)}
+  .jfwensin:focus{outline:2px solid #ffe2a8;border-color:transparent}
+  .jfwensrij{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .jfknoptekst{min-height:48px;padding:0 20px;border-radius:var(--hoek-rond);border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:inherit;font-size:var(--fs-tekst);font-weight:600;cursor:pointer}
+  .jfknoptekst.primair{background:#ffe2a8;border-color:#ffe2a8;color:#2b1d10}
+  .jfeind .jfsub{margin-top:10px}
+  .jaarwens{margin-top:8px;font:italic 500 calc(21px*var(--ts))/1.35 var(--serif)}
+  .jaarwensrij{margin-top:10px}
+  .jaarwensrij .linkbtn{color:#ffe2a8}
+  @media (prefers-reduced-motion:reduce){.jfscherm{transition-duration:.01ms}.jfwens,.jfeind{animation:none}.jfl{filter:none;transform:none}.jfblok.in .jfl{animation-name:jfLetterRustig}.jfgoud{animation:none}}
+  @keyframes jfLetterRustig{to{opacity:1}}
