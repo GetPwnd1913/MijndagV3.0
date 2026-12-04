@@ -143,32 +143,11 @@ async function buildPdf(e){
   // ---- de vragen ----
   const GOUDEN = ["q4", "q10", "trots"];
   const tekenRegels = (lines, x0, w, goud) => {
-    const P = goud ? PILG : PIL;
     for(let n = 0; n < lines.length; n++){
       const l = lines[n];
-      if(l.k === "bullet"){
-        const groep = []; while(n < lines.length && lines[n].k === "bullet"){ groep.push(lines[n].t); n++; } n--;
-        y -= 3;
-        let px = x0, rij = false;
-        groep.forEach(t => {
-          const s = cp1252(doLabel(t)), pw = tw(s, 8.6, "F1") + 14;
-          if(pw > w){
-            // te lang voor een labeltje: gewone tekst met een gouden puntje
-            if(rij){ y -= 19; rij = false; px = x0; }
-            wrapF(t, 10, "F1", w - 11).forEach((r, j) => { ensure(14.5); if(j === 0) rondje(x0 + 3, y - 7.2, 1.7, GOUD); txt(r, x0 + 11, y - 10, 10, "F1", INK); y -= 14.5; });
-            return;
-          }
-          if(rij && px + pw > x0 + w){ y -= 18.5; px = x0; rij = false; }
-          if(!rij){ ensure(18.5); rij = true; }
-          vlak(px, y - 15, pw, 15, 7.5, P.f, P.r, .6);
-          txt(s, px + 7, y - 10.7, 8.6, "F1", P.t);
-          px += pw + 4;
-        });
-        if(rij) y -= 18.5;
-        y -= 1;
-      } else if(l.k === "punt"){
-        // andere vragen: gewone tekst met een gouden bolletje ervoor
-        wrapF(l.t, 10, "F1", w - 11).forEach((r, j) => { ensure(14.5); if(j === 0) rondje(x0 + 3, y - 7.2, 1.7, GOUD); txt(r, x0 + 11, y - 10, 10, "F1", INK); y -= 14.5; });
+      if(l.k === "bullet" || l.k === "punt" || l.k === "text"){
+        // elk antwoord (knopje of eigen tekst) als gewone tekst met een gouden bolletje ervoor, netjes onder elkaar
+        wrapF(exportPunt(l.t), 10, "F1", w - 11).forEach((r, j) => { ensure(14.5); if(j === 0) rondje(x0 + 3, y - 7.2, 1.7, GOUD); txt(r, x0 + 11, y - 10, 10, "F1", INK); y -= 14.5; });
       } else if(l.k === "head"){
         y -= 4;
         wrapF(l.t.toUpperCase(), 7, "F2", w).forEach(r => { ensure(30); txt(r, x0, y - 8, 7, "F2", MUT, .7); y -= 12; });

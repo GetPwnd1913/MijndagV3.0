@@ -71,6 +71,8 @@ function exportOpsomming(l){
   if((m[1] === "-" || m[1] === "–") && !m[2] && /^\d/.test(m[3])) return null;
   return m[3].trim();
 }
+// tekst achter een bolletje in de export: zonder nummer vooraan ("1. ", "2) ")
+const exportPunt = t => t.trim().replace(/^\d{1,2}[.)]\s+(?=\S)/, "");
 function answerLines(q, e){
   const raw = answerText(q, e) || "";
   if(!raw.trim()) return [{t: "–", k: "empty"}];
@@ -80,7 +82,7 @@ function answerLines(q, e){
   // andere vragen (extra-vragen.js): elke regel van het antwoord als gewone tekst met een bolletje ervoor,
   // ook als er al een streepje, bolletje of nummer ("1.") voor stond; geen labeltjes, zodat elke vraag er hetzelfde uitziet
   if(typeof isExtraDoc === "function" && isExtraDoc(e))
-    return src.filter(l => l.trim()).map(l => { const o = exportOpsomming(l); return {t: (o !== null ? o : l.trim()).replace(/^\d{1,2}[.)]\s+(?=\S)/, ""), k: "punt"}; });
+    return src.filter(l => l.trim()).map(l => { const o = exportOpsomming(l); return {t: exportPunt(o !== null ? o : l), k: "punt"}; });
   if(q.type === "free"){
     // vraag 1: lege regels behouden als witregel (meerdere achter elkaar = één witregel)
     src = src.filter((l, i) => l.trim() !== "" || (i > 0 && src[i-1].trim() !== ""));
@@ -141,28 +143,16 @@ function documentXml(e){
   if(och && och.length) kaart(vt("Ochtend", "Morning"), och.map(([k, v]) => k + ": " + v), "FCF6EA", WD.goud2);
   // de vragen: één tabel, links het nummer, rechts de gouden lijn met de vraag en het antwoord
   const NRW = 760, INW = TW - NRW, GOUDEN = ["q4", "q10", "trots"];
-  const pillen = (items, goud) => {
-    let uit = "", rij = [];
-    const klaar = () => { if(rij.length) uit += p(rij.join(r("  ", {sz: 17})), {after: 60, line: 360}); rij = []; };
-    items.forEach(t => {
-      const s = doLabel(t);
-      if(s.length > 70){ klaar(); uit += p(r("•", {b: 1, c: WD.goud, sz: 20}) + r("  " + t, {sz: 20}), {ind: 260, hang: 260, after: 40}); return; }
-      rij.push(r(" " + (s.length <= 45 ? nb(s) : s) + " ", {sz: 17, c: goud ? "7A5615" : WD.navy2, shd: goud ? "FBF3E3" : "F1F2F8", bdr: goud ? "EFD9AD" : "E0E3EF"}));
-    });
-    klaar();
-    return uit;
-  };
   const regels = (lines, goud) => {
     let uit = "";
     for(let n = 0; n < lines.length; n++){
       const l = lines[n];
-      if(l.k === "bullet"){ const g = []; while(n < lines.length && lines[n].k === "bullet"){ g.push(lines[n].t); n++; } n--; uit += pillen(g, goud); }
-      else if(l.k === "punt") uit += p(r("•", {b: 1, c: WD.goud, sz: 20}) + '<w:r><w:tab/></w:r>' + r(l.t, {sz: 20}), {ind: 260, hang: 260, after: 40});
+      // elk antwoord (knopje of eigen tekst) als gewone tekst met een gouden bolletje ervoor, netjes onder elkaar
+      if(l.k === "bullet" || l.k === "punt" || l.k === "text") uit += p(r("•", {b: 1, c: WD.goud, sz: 20}) + '<w:r><w:tab/></w:r>' + r(exportPunt(l.t), {sz: 20}), {ind: 260, hang: 260, after: 40});
       else if(l.k === "head") uit += p(r(l.t, {b: 1, caps: 1, sz: 14, c: WD.zacht, sp: 14}), {keep: 1, before: 80, after: 50});
       else if(l.k === "label") uit += p(r(l.t, {b: 1, sz: 20}), {after: 40});
       else if(l.k === "empty") uit += p(r("–", {sz: 20, c: WD.zacht}), {after: 40});
       else if(l.k === "blank") uit += p("", {after: 40});
-      else uit += p(r(l.t, {sz: 20}), {after: 40});
     }
     return uit;
   };
