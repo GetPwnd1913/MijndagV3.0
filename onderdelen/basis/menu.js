@@ -1,6 +1,33 @@
 // © 2026 Roy van Dalem. Alle rechten voorbehouden.
 // ---------- menu & pagina's ----------
 const VIEWS = {home:["Vandaag","Today"], today:["Dagbeschouwing","Daily reflection"], jft:["Alleen voor vandaag","Just for Today"], hist:["Eerdere dagen","Earlier days"], month:["Maandoverzicht","Month overview"], patterns:["Mijn patronen","My patterns"], review:["Weekterugblik","Week in review"], talk:["1-op-1 & weekdoel","1-to-1 & weekly goal"], wf:["Weekformulieren","Weekly forms"], meetings:["Meetings","Meetings"], steps:["Stappenwerk","Step work"], sos:["Noodplan","Emergency plan"], werkboek:["Mijn werkboek","My workbook"], backup:["Back-up","Backup"]};
+// grote titel bovenaan elk scherm (niet op het beginscherm): pictogram uit het menu, titel en een korte zin
+const SCHERM_ZIN = {
+  today: ["Kijk rustig terug op je dag", "Take a calm look back at your day"],
+  jft: ["Een tekst om je dag mee te beginnen", "A reading to start your day with"],
+  hist: ["Al je dagen op een rij", "All your days in a row"],
+  month: ["Je maand in één oogopslag", "Your month at a glance"],
+  patterns: ["Wat je dagen je vertellen", "What your days tell you"],
+  review: ["Hoe ging je week?", "How did your week go?"],
+  talk: ["Voor je gesprek en je doelen", "For your talk and your goals"],
+  wf: ["Je planning en updates voor de week", "Your plan and updates for the week"],
+  meetings: ["Waar en wanneer je heen kunt", "Where and when you can go"],
+  steps: ["Stap voor stap, in je eigen tempo", "Step by step, at your own pace"],
+  sos: ["Je plan voor als het zwaar wordt", "Your plan for when it gets hard"],
+  werkboek: ["Opdrachten om mee aan de slag te gaan", "Assignments to work on"],
+  backup: ["Bewaar je gegevens veilig", "Keep your data safe"]
+};
+function zetSchermKop(v){
+  const k = $("schermKop"); if(!k) return;
+  const zin = SCHERM_ZIN[v];
+  k.classList.toggle("hidden", !zin); if(!zin) return;
+  k.dataset.scherm = v;
+  $("schermKopTitel").textContent = vt(VIEWS[v][0], VIEWS[v][1]);
+  $("schermKopZin").textContent = vt(zin[0], zin[1]);
+  const ic = $("schermKopIc"); ic.innerHTML = "";
+  const bron = document.querySelector('#drawer [data-view="' + v + '"] svg'); if(bron) ic.appendChild(bron.cloneNode(true));
+  k.classList.remove("skin"); void k.offsetWidth; k.classList.add("skin");
+}
 function menuModusTekst(){ $("menuModusTx").textContent = vt("Weergave: ", "Appearance: ") + modusNaam(settings.modus); }
 function openMenu(){ menuModusTekst(); const d = daysClean(todayKey()); $("drawerSub").textContent = d === null ? vt("Dagbeschouwing", "Daily reflection") : aantal(d, "dag", "dagen", "day", "days") + " clean"; $("drawer").classList.add("open"); $("drawerBg").classList.add("show"); }
 function closeMenu(){ $("drawer").classList.remove("open"); $("drawerBg").classList.remove("show"); }
@@ -16,6 +43,7 @@ function showView(v){
   document.querySelectorAll(".komtop").forEach(n => n.classList.remove("komtop"));
   if(sv){ sv.classList.add("komtop"); clearTimeout(showView.komtopTimer); showView.komtopTimer = setTimeout(() => sv.classList.remove("komtop"), 700); }
   $("pageTitle").textContent = vt(VIEWS[v][0], VIEWS[v][1]); pasTitelAan(); requestAnimationFrame(pasTitelAan);
+  zetSchermKop(v);
   document.body.dataset.scherm = v;   // het beginscherm toont de zon helder; op andere schermen is hij zachter (app.css)
   $("bottomBar").classList.toggle("hidden", v !== "today");
   $("sosBtn").classList.toggle("hidden", v === "sos");

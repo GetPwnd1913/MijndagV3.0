@@ -170,7 +170,8 @@ function renderDagRing(){
     f = Math.max(0, Math.min(1, f));
     const s = el("span", "station" + (f >= 1 ? " klaar" : f > 0 ? " deel" : ""));
     s.style.left = pos[i][0] + "%"; s.style.top = pos[i][1] + "%"; s.style.setProperty("--f", f.toFixed(3));
-    const p = el("span", "punt"); p.appendChild(icon("check", 16)); s.appendChild(p);
+    const p = el("span", "punt"); p.appendChild(icon("check", 16));
+    const di = icon(["opkomst", "zon", "maan"][i], 16); di.setAttribute("class", "i dagic"); p.appendChild(di); s.appendChild(p);
     s.appendChild(el("span", "stl", namen[i]));
     box.appendChild(s);
   });

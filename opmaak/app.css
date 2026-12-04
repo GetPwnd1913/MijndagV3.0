@@ -1142,7 +1142,7 @@
   html[data-laag="nachtD"] .h1{fill:#1c2a52}html[data-laag="nachtD"] .h2{fill:#121d3f}html[data-laag="nachtD"] .h3{fill:#0a1330}
 
   /* ---- matglas: kaarten en vlakken ---- */
-  .card,.ochrij,.meldrij,.snel,.dbdate,.tabs,.vitrine,.dbknop.klaar{background:var(--gk);border-color:var(--gr)}
+  .card,.ochrij,.meldrij,.snel,.dbdate,.tabs,.vitrine,.dbknop.klaar{background:linear-gradient(180deg,var(--glas-top),var(--glas-onder));border-color:var(--glas-rand);box-shadow:var(--glas-licht),var(--glas-schaduw)}
   body[data-scherm="home"] .card,body[data-scherm="home"] .ochrij,body[data-scherm="home"] .meldrij,body[data-scherm="home"] .snel,
   body[data-scherm="home"] .dbknop.klaar{-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -1353,7 +1353,7 @@
   .weg .skylinks{padding:0 16px;margin-top:-8px}
 
   /* ---- rustige regels onder de knop: één glazen vlak met dunne scheidingslijnen in plaats van losse kaarten ---- */
-  .rustlijst{margin:22px 0 0;border-radius:24px;background:var(--gk);border:1px solid var(--gr);box-shadow:var(--shadow);overflow:hidden}
+  .rustlijst{margin:22px 0 0;border-radius:24px;background:linear-gradient(180deg,var(--glas-top),var(--glas-onder));border:1px solid var(--glas-rand);box-shadow:var(--glas-licht),var(--glas-schaduw);overflow:hidden}
   body[data-scherm="home"] .rustlijst{-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .rustlijst{background:var(--card)} }
   .rustlijst.leeg{display:none}
@@ -2651,3 +2651,170 @@
   .jaarwensrij .linkbtn{color:#ffe2a8}
   @media (prefers-reduced-motion:reduce){.jfscherm{transition-duration:.01ms}.jfwens,.jfeind{animation:none}.jfl{filter:none;transform:none}.jfblok.in .jfl{animation-name:jfLetterRustig}.jfgoud{animation:none}}
   @keyframes jfLetterRustig{to{opacity:1}}
+
+  /* =====================================================================================================
+     Glans (december 2026): één verfijningslaag over de hele app. Echtere luchten met nevel op de heuvels,
+     helderder glas met een lichtrand, pictogrammen in tegeltjes, rustiger knoppen. Alleen opmaak: geen id's of gedrag.
+     ===================================================================================================== */
+  :root{
+    /* glas: een zacht verloop van boven (licht vangt de rand) naar onder */
+    --glas-top:rgba(255,255,255,.80); --glas-onder:rgba(255,255,255,.62); --glas-rand:rgba(255,255,255,.88);
+    --glas-licht:inset 0 1px 0 rgba(255,255,255,.95);
+    --glas-schaduw:0 1px 2px rgba(60,40,70,.05),0 8px 18px -10px rgba(70,45,80,.14),0 26px 44px -30px rgba(70,45,80,.32);
+    --tegel:color-mix(in srgb,var(--accent) 13%,rgba(255,255,255,.7));
+    --zonstraal:rgba(255,238,205,.32);
+  }
+  html[data-donker]{
+    --glas-top:rgba(40,44,74,.56); --glas-onder:rgba(16,18,38,.50); --glas-rand:rgba(255,255,255,.13);
+    --glas-licht:inset 0 1px 0 rgba(255,255,255,.08);
+    --glas-schaduw:0 1px 2px rgba(0,0,0,.3),0 10px 22px -12px rgba(0,0,0,.45),0 30px 50px -30px rgba(0,0,0,.7);
+    --tegel:color-mix(in srgb,var(--accent) 22%,rgba(255,255,255,.04));
+    --zonstraal:rgba(255,220,170,.10);
+  }
+
+  /* ---- de lucht: echtere kleuren, licht aan de horizon, heuvels die in de verte vervagen ---- */
+  .hemel .l-ochtend {background:linear-gradient(180deg,#cdd0ec 0%,#e9cfdc 22%,#f7d3c8 46%,#fcdcbf 70%,#fdebcd 100%)}
+  .hemel .l-middag  {background:linear-gradient(180deg,#8fc3ec 0%,#b7daf3 30%,#d8ecf6 62%,#f1f7f1 100%)}
+  .hemel .l-avond   {background:linear-gradient(180deg,#b7b6de 0%,#d9bfd8 28%,#f1c6c4 55%,#fbd2b2 82%,#fde0bd 100%)}
+  .hemel .l-nacht   {background:linear-gradient(180deg,#98a6d8 0%,#b5c0e6 40%,#d3daf1 75%,#e6e8f6 100%)}
+  .hemel .l-ochtendD{background:linear-gradient(180deg,#1f1b33 0%,#3a2c43 45%,#5a3f45 80%,#6d4a40 100%)}
+  .hemel .l-middagD {background:linear-gradient(180deg,#0f2234 0%,#183049 45%,#1f3a48 80%,#24403f 100%)}
+  .hemel .l-nachtD  {background:radial-gradient(120% 60% at 50% 0%,#16245a 0%,transparent 70%),linear-gradient(180deg,#060b20 0%,#0f1b42 60%,#1a2b58 100%)}
+  /* een gloed aan de horizon, waar het licht vandaan komt (achter de heuvels) */
+  .heuvels::before{content:"";position:absolute;left:-10%;right:-10%;top:-38%;height:80%;pointer-events:none;opacity:.6;transition:opacity var(--hemel-t);
+    background:radial-gradient(55% 50% at var(--lx) 60%,color-mix(in srgb,var(--lkleur) 60%,transparent),transparent 72%)}
+  html[data-laag="middag"] .heuvels::before,html[data-laag="nacht"] .heuvels::before{opacity:.3}
+  html[data-laag="nachtD"] .heuvels::before,html[data-laag="middagD"] .heuvels::before{opacity:.15}
+  /* zonnestralen: heel zacht, draaien langzaam (alleen overdag in de lichte stand) */
+  .lichaam::before{content:"";position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;pointer-events:none;opacity:0;
+    background:repeating-conic-gradient(from 0deg,transparent 0deg 9deg,var(--zonstraal) 9deg 12deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 12%,#000 20%,transparent 68%);mask-image:radial-gradient(circle,transparent 12%,#000 20%,transparent 68%);
+    animation:zonDraai 140s linear infinite;transition:opacity var(--hemel-t)}
+  html[data-laag="ochtend"] .lichaam::before,html[data-laag="middag"] .lichaam::before,html[data-laag="avond"] .lichaam::before{opacity:1}
+  @keyframes zonDraai{to{transform:rotate(1turn)}}
+  /* heuvels: verder weg = lichter en blauwer (luchtperspectief), dichtbij zachter dan voorheen zodat kaarten helder blijven */
+  html[data-laag="ochtend"] .h1{fill:#efd0cc}html[data-laag="ochtend"] .h2{fill:#e5b9b4}html[data-laag="ochtend"] .h3{fill:#d6a2a3}
+  html[data-laag="middag"] .h1{fill:#c6e3d8}html[data-laag="middag"] .h2{fill:#a3d0bd}html[data-laag="middag"] .h3{fill:#7fb6a0}
+  html[data-laag="avond"] .h1{fill:#e8c0c6}html[data-laag="avond"] .h2{fill:#d6a5b7}html[data-laag="avond"] .h3{fill:#bb8ea9}
+  html[data-laag="nacht"] .h1{fill:#b3bfe4}html[data-laag="nacht"] .h2{fill:#9cabd6}html[data-laag="nacht"] .h3{fill:#8394c6}
+  .heuvels::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--lkleur) 10%,transparent) 30%,transparent 60%)}
+
+  /* ---- glas: kaarten, lijsten en vlakken (het verloop zelf staat bij 'matglas' hierboven, zodat bijzondere kaarten voorgaan) ---- */
+  .card.done{border-color:color-mix(in srgb,var(--accent) 34%,var(--glas-rand))}
+  /* buiten het beginscherm geen vervaging (sneller): daar is het glas wat dichter */
+  body:not([data-scherm="home"]){--glas-top:rgba(255,255,255,.86);--glas-onder:rgba(255,255,255,.74)}
+  html[data-donker] body:not([data-scherm="home"]){--glas-top:rgba(36,40,66,.80);--glas-onder:rgba(20,22,40,.74)}
+
+  /* ---- kopbalk ---- */
+  header{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 62%,transparent),color-mix(in srgb,var(--bg) 40%,transparent))}
+  html.gescrold header{box-shadow:var(--glas-licht),0 12px 28px -20px rgba(60,40,70,.4)}
+  #menuBtn{border-color:var(--glas-rand);background-image:linear-gradient(180deg,var(--glas-top),var(--glas-onder));box-shadow:var(--glas-licht),0 4px 12px -6px rgba(60,40,70,.25)}
+  .sosbtn{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(120,20,20,.2),0 8px 18px -8px color-mix(in srgb,var(--danger) 65%,transparent)}
+
+  /* ---- knoppen: een zachte glans en een gekleurde schaduw ---- */
+  .primary{box-shadow:inset 0 14px 18px -14px rgba(255,255,255,.3),inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.08),0 10px 20px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
+  html[data-donker] .primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px -12px color-mix(in srgb,var(--accent) 60%,transparent)}
+  .tabs{padding:5px}
+  .tabs button.on{box-shadow:inset 0 12px 14px -12px rgba(255,255,255,.3),inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
+
+  /* ---- beginscherm: pictogrammen in tegeltjes ---- */
+  #homeVandaag .plankop > svg.i,.rustlijst .ochrij > svg,.rustlijst .meldrij > svg{box-sizing:content-box;flex:none;width:20px;height:20px;padding:8px;border-radius:12px;background:var(--tegel)}
+  .rustlijst .ochrij > svg{background:color-mix(in srgb,var(--zon) 26%,rgba(255,255,255,.6))}
+  html[data-donker] .rustlijst .ochrij > svg{background:color-mix(in srgb,var(--zon) 20%,transparent)}
+  .rustlijst .meldrij > svg{background:color-mix(in srgb,var(--warm) 18%,rgba(255,255,255,.6))}
+  html[data-donker] .rustlijst .meldrij > svg{background:color-mix(in srgb,var(--warm) 18%,transparent)}
+  #homeVandaag > :not(.hidden) ~ :not(.hidden){border-top-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+
+  /* ---- snel naar: vier glazen tegels ---- */
+  #snelKnoppen.snelgrid.rustlijst{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0;background:none!important;background-image:none!important;border:0;box-shadow:none;overflow:visible;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  #snelKnoppen .snel{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:112px;padding:14px 14px 16px;
+    border:1px solid var(--glas-rand)!important;border-radius:22px!important;background-image:linear-gradient(180deg,var(--glas-top),var(--glas-onder))!important;
+    box-shadow:var(--glas-licht),var(--glas-schaduw)!important;font-size:var(--fs-tekst);line-height:1.25}
+  body[data-scherm="home"] #snelKnoppen .snel{-webkit-backdrop-filter:var(--gblur)!important;backdrop-filter:var(--gblur)!important}
+  #snelKnoppen > .snel + .snel{border-top:1px solid var(--glas-rand)}
+  #snelKnoppen .snel .ic{box-sizing:content-box;width:22px;height:22px;padding:9px;border-radius:14px;background:var(--tegel)}
+  #snelKnoppen .snel.sos .ic{background:color-mix(in srgb,var(--danger) 14%,rgba(255,255,255,.6))}
+  html[data-donker] #snelKnoppen .snel.sos .ic{background:color-mix(in srgb,var(--danger) 22%,transparent)}
+  #snelKnoppen .snel::after{display:none}
+  #snelKnoppen .snel:active{transform:scale(.97)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ #snelKnoppen .snel{background-image:none!important;background-color:var(--card)!important} }
+
+  /* ---- eerdere dagen: datum gewoon gespeld (alleen de eerste letter een hoofdletter) ---- */
+  /* winter op Jouw weg in het donker: sneeuw als zachte glans, geen grijs vlak */
+  html[data-donker] .wegpad[data-seizoen="winter"] .wegheuvel.h-ver{fill:rgba(200,220,250,.06)} html[data-donker] .wegpad[data-seizoen="winter"] .wegheuvel.h-mid{fill:rgba(200,220,250,.09)} html[data-donker] .wegpad[data-seizoen="winter"] .wegheuvel.h-voor{fill:rgba(210,228,252,.12)}
+  html[data-donker] .wegpad .wegsneeuwrand{opacity:.45}
+
+  .hist .t{text-transform:none;font-size:calc(16px*var(--ts));line-height:1.25;letter-spacing:-.01em}
+  .hist .item .sterknop{margin-right:-6px}
+  .hist .t::first-letter{text-transform:uppercase}
+
+  /* ---- ochtendscherm: de lucht erachter in plaats van een vlakke achtergrond ---- */
+  #ochtendScherm{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 18%,transparent),color-mix(in srgb,var(--bg) 46%,transparent))!important}
+  html[data-donker] #ochtendScherm{background:linear-gradient(180deg,rgba(8,10,24,.18),rgba(8,10,24,.42))!important}
+  body:has(#ochtendScherm) > .wrap{visibility:hidden}
+  #ochtendScherm .ochvraag{font-family:var(--serif)}
+
+  @media (prefers-reduced-motion:reduce){ .lichaam::before{animation:none} }
+
+  /* ---- Glans, deel 2: grote titel per scherm (schermKop, menu.js) ---- */
+  .schermkop{display:flex;align-items:center;gap:16px;margin:4px 2px 22px}
+  .schermkop.skin{animation:skIn .55s var(--ease) both}
+  @keyframes skIn{from{opacity:0;transform:translateY(10px)}}
+  .skic{flex:none;position:relative;width:60px;height:60px;border-radius:21px;display:grid;place-items:center;color:var(--op-accent);
+    background:radial-gradient(120% 120% at 28% 18%,color-mix(in srgb,var(--accent) 55%,#fff) 0%,var(--accent) 55%,color-mix(in srgb,var(--accent) 78%,#000) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 6px color-mix(in srgb,var(--accent) 13%,transparent),0 16px 30px -12px color-mix(in srgb,var(--accent) 75%,transparent)}
+  .skic svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .schermkop[data-scherm="sos"] .skic{color:#fff;background:radial-gradient(120% 120% at 28% 18%,#f08a80 0%,var(--danger) 55%,#8e1c1c 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 6px color-mix(in srgb,var(--danger) 14%,transparent),0 16px 30px -12px color-mix(in srgb,var(--danger) 70%,transparent)}
+  .sktx{min-width:0}
+  .sktitel{font-family:var(--serif);font-weight:500;color:var(--ink);letter-spacing:-.025em;line-height:1.05;overflow-wrap:anywhere;
+    font-size:calc(clamp(28px,8.6vw,40px)*(1 + (var(--ts) - 1)*.5))}
+  .skzin{margin-top:5px;font-size:var(--fs-tekst);font-weight:550;color:var(--muted)}
+  /* de kleine titel in de kopbalk verschijnt pas als de grote titel weggescrold is */
+  body:not([data-scherm="home"]) #pageTitle{transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+  html:not(.gescrold) body:not([data-scherm="home"]) #pageTitle{animation:none;opacity:0;transform:translateY(6px)}
+  @media (prefers-reduced-motion:reduce){ .schermkop.skin{animation:none} }
+
+  /* ---- Glans, deel 2: de dagboog licht op ---- */
+  .dagboog{height:176px}
+  #boogVerloop .bv1{stop-color:var(--dr0)} #boogVerloop .bv2{stop-color:var(--zon)} #boogVerloop .bv3{stop-color:var(--dr2)}
+  .sbspoor{stroke-width:2.5;stroke-dasharray:1 8}
+  .sbgedaan{stroke:url(#boogVerloop);stroke-width:5;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--zon) 75%,transparent)) drop-shadow(0 0 2px rgba(255,255,255,.6))}
+  .nudot{width:16px;height:16px;box-shadow:0 0 0 5px color-mix(in srgb,var(--zon) 45%,transparent),0 0 22px 8px color-mix(in srgb,var(--zon) 65%,transparent)}
+  .station .punt{width:42px;height:42px;border-width:1.5px;border-color:var(--glas-rand);background:linear-gradient(180deg,var(--glas-top),var(--glas-onder));
+    box-shadow:var(--glas-licht),0 8px 18px -8px rgba(60,40,70,.35)}
+  .station .punt svg.dagic{position:absolute;left:50%;top:50%;z-index:1;margin:-9px 0 0 -9px;width:18px!important;height:18px!important;opacity:.9;transform:none;color:var(--ink)}
+  .station.klaar .punt svg.dagic{display:none}
+  .station:nth-child(1) .punt svg.dagic{color:var(--warm-text)} .station:nth-child(3) .punt svg.dagic{color:color-mix(in srgb,var(--dr2) 70%,var(--ink))}
+  .station.klaar .punt{border-color:transparent;background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent) 60%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent),0 0 24px 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+  .station.klaar .punt svg{width:20px!important;height:20px!important}
+  .station.deel .punt::after{inset:3.5px;background:linear-gradient(180deg,var(--glas-top),var(--card))}
+  .station .stl{font-size:var(--fs-label);color:var(--ink);opacity:.8}
+
+  /* ---- Glans, deel 2: de hoofdknop als lichtgevende kaart ---- */
+  #homeTop .dbknop:not(.klaar){border:1px solid rgba(255,255,255,.3);border-radius:30px;color:#fff;
+    background:radial-gradient(80% 100% at 0% 0%,rgba(255,255,255,.22) 0%,transparent 55%),
+      radial-gradient(70% 90% at 100% 100%,color-mix(in srgb,var(--accent) 60%,#7fe0c8) 0%,transparent 65%),
+      linear-gradient(150deg,color-mix(in srgb,var(--accent) 70%,#071622) 0%,var(--accent) 60%,color-mix(in srgb,var(--accent) 88%,#fff) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -24px 40px -24px rgba(0,0,0,.25),0 2px 6px color-mix(in srgb,var(--accent) 30%,transparent),
+      0 30px 60px -24px color-mix(in srgb,var(--accent) 85%,#000)}
+  html[data-donker] #homeTop .dbknop:not(.klaar){color:#fff;border-color:color-mix(in srgb,var(--accent) 35%,transparent);
+    background:radial-gradient(80% 110% at 100% 100%,color-mix(in srgb,var(--accent) 45%,transparent) 0%,transparent 65%),
+      radial-gradient(70% 90% at 0% 0%,rgba(255,255,255,.08) 0%,transparent 55%),
+      linear-gradient(150deg,color-mix(in srgb,var(--accent) 14%,#0a1024) 0%,color-mix(in srgb,var(--accent) 30%,#0a1024) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 44px -8px color-mix(in srgb,var(--accent) 55%,transparent),0 30px 60px -24px #000}
+  #homeTop .dbknop:not(.klaar) .dbk-moment{opacity:.9}
+  #homeTop .dbknop:not(.klaar) .dbk-tx{flex:1;min-width:0}
+  #homeTop .dbknop:not(.klaar) .dbk-tx b{font-size:calc(24px*var(--ts));text-shadow:0 1px 12px rgba(0,0,0,.18)}
+  #homeTop .dbknop:not(.klaar) .dbk-ring{color:#fff;box-shadow:0 0 22px 2px rgba(255,255,255,.2)}
+  #homeTop .dbknop:not(.klaar) .dbk-ring .dbk-ic,html[data-donker] #homeTop .dbknop:not(.klaar) .dbk-ring .dbk-ic{background:rgba(255,255,255,.16)}
+  #homeTop .dbknop:not(.klaar) .dbk-pijl{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);font-size:calc(20px*var(--ts));line-height:1;padding-bottom:2px}
+  @media (max-width:360px){ #homeTop .dbknop:not(.klaar) .dbk-tx b{font-size:calc(21px*var(--ts))} }
+
+  /* ---- Glans, deel 2: kopjes op het beginscherm in de sierletter ---- */
+  .homekop{font-family:var(--serif);font-weight:500;font-size:calc(24px*var(--ts));letter-spacing:-.015em;color:var(--ink);text-transform:none;margin:30px 2px 12px}
+  .datumregel{text-transform:uppercase;letter-spacing:.1em;font-size:var(--fs-bijschrift);font-weight:700}

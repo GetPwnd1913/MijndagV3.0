@@ -46,13 +46,14 @@
     </div>
     <button class="sosbtn" id="sosBtn" type="button" data-en="Emergency"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l4 4M14.4 14.4l4 4M18.4 5.6l-4 4M9.6 14.4l-4 4"/></svg>Noodplan</button>
   </header>
+  <div class="schermkop hidden" id="schermKop" aria-hidden="true"><span class="skic" id="schermKopIc"></span><div class="sktx"><div class="sktitel" id="schermKopTitel"></div><div class="skzin" id="schermKopZin"></div></div></div>
 
   <section id="view-home" class="hidden">
     <div class="groetblok" id="sky">
       <div class="datumregel" id="homeDatum"></div>
       <div class="greet" id="greet"></div>
       <button type="button" class="dagboog" id="dagRing" aria-expanded="false">
-        <svg class="boogsvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="sbspoor" id="boogSpoor"/><path class="sbgedaan" id="boogGedaan"/></svg>
+        <svg class="boogsvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="boogVerloop" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset="0" class="bv1"/><stop offset=".5" class="bv2"/><stop offset="1" class="bv3"/></linearGradient></defs><path class="sbspoor" id="boogSpoor"/><path class="sbgedaan" id="boogGedaan"/></svg>
         <span class="nudot" id="skyZon"></span>
         <span class="stations" id="dagStations"></span>
       </button>
@@ -261,7 +262,7 @@
       <input type="file" id="backupFile" accept="application/json,.json" class="hidden">
     </div>
   </section>
-  <footer class="credits" data-en="My day v4.0 (42d91dc) · Made by Roy · 2026">Mijn dag v4.0 (42d91dc) · Gemaakt door Roy · 2026</footer>
+  <footer class="credits" data-en="My day v4.0 (039be02) · Made by Roy · 2026">Mijn dag v4.0 (039be02) · Gemaakt door Roy · 2026</footer>
 </div>
 
 <div class="drawer-bg" id="drawerBg"></div>

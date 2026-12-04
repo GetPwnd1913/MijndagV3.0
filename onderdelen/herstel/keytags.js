@@ -607,6 +607,7 @@ function renderWeg(){
   [.07, .2, .5, .62, .78, .9].forEach((t, i) => {
     const [x, y] = wegPunt(t, W), sc = wegSchaal(t), bx = x - wegKant(t, W) * (wegBreed(t) + 20 * sc);
     if(bx < 12 || bx > W - 12) return;
+    if(tB.concat([tJij, tVolg]).some(v => Math.abs(v - t) < .09)) return;   // niet over een keytag, "Jij" of de volgende keytag heen
     const g = svgEl("g", {class: "wegdecor", transform: "translate(" + f(bx) + " " + f(y + 4 * sc) + ") scale(" + (sc * 1.6).toFixed(3) + ")"});
     g.innerHTML = WEG_DECOR[seizoen][i % WEG_DECOR[seizoen].length];
     svg.appendChild(g);
