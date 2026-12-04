@@ -93,81 +93,107 @@ function answerLines(q, e){
   });
 }
 const longDate2 = k => parseKey(k).toLocaleDateString(locale(), {weekday: "long", day: "numeric", month: "long", year: "numeric"});
-function documentXml(e, withLogo){
-  const F = typeof dagFeest === "function" ? dagFeest(e) : null;   // dag-feest.js: feestelijke versie op de dag van een mijlpaal
-  const TH = F ? {hex: F.hex, softHex: F.softHex} : exportTheme(), d = daysClean(e.date), GRAY = "6B7370", INK = "1F2A28";
-  const r = (t, o) => { o = o || {}; return '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') + '<w:color w:val="' + (o.c || INK) + '"/>' + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '') + (o.sp ? '<w:spacing w:val="' + o.sp + '"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>'; };
-  const p = (runs, o) => { o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.bdrTop ? '<w:pBdr><w:top w:val="single" w:sz="4" w:space="12" w:color="E3DED3"/></w:pBdr>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 60 : o.after) + '"/>' + (o.ind ? '<w:ind w:left="' + o.ind + '"' + (o.hang ? ' w:hanging="' + o.hang + '"' : '') + '/>' : '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>'; };
+// Ontwerp "Hemel", net als de PDF (dag-ontwerp.js): de lucht met datum en kaartjes als plaatje over de hele breedte,
+// vervolgpagina's met de smalle strook (koptekst), de vragen in een tabel: links het nummerbolletje, rechts een gouden
+// lijn met de vraag (Georgia) en het antwoord; gekozen knopjes als labeltjes. (De zonsopkomst staat alleen in de PDF:
+// Word kan een plaatje niet onderaan alleen de laatste pagina zetten, dan kwam er soms een bijna lege pagina bij.)
+const WD = {navy: "1C2347", navy2: "2C3570", goud: "C9973A", goud2: "E7C27A", inkt: "2A3045", zacht: "6B7186", sep: "E6E8F0"};
+function wPlaatje(rid, id, naam, wPt, hPt, anker){
+  const cx = Math.round(wPt * 12700), cy = Math.round(hPt * 12700);
+  const g = '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + id + '" name="' + naam + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>';
+  if(!anker) return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="' + naam + '"/>' + g + '</wp:inline></w:drawing></w:r>';
+  const achter = anker === "achter";
+  return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="' + (achter ? 1 : 2) + '" behindDoc="' + (achter ? 1 : 0) + '" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>' +
+    '<wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/>' +
+    (achter ? '<wp:wrapNone/>' : '<wp:wrapTopAndBottom/>') + '<wp:docPr id="' + id + '" name="' + naam + '"/><wp:cNvGraphicFramePr/>' + g + '</wp:anchor></w:drawing></w:r>';
+}
+const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+const W_GEEN_RAND = '<w:tblBorders>' + ["top", "left", "bottom", "right", "insideH", "insideV"].map(x => '<w:' + x + ' w:val="nil"/>').join("") + '</w:tblBorders>';
+function documentXml(e){
+  const F = typeof dagFeest === "function" ? dagFeest(e) : null, PW = 595.28, MARGE = 840, TW = 11906 - 2 * MARGE;
+  const r = (t, o) => { o = o || {}; return '<w:r><w:rPr>' + (o.font ? '<w:rFonts w:ascii="' + o.font + '" w:hAnsi="' + o.font + '"/>' : '') + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') +
+    (o.bdr ? '<w:bdr w:val="single" w:sz="4" w:space="0" w:color="' + o.bdr + '"/>' : '') + '<w:color w:val="' + (o.c || WD.inkt) + '"/>' + (o.sp ? '<w:spacing w:val="' + o.sp + '"/>' : '') +
+    (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '') + (o.shd ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.shd + '"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>'; };
+  const p = (runs, o) => { o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.tab ? '<w:tabs><w:tab w:val="right" w:pos="' + o.tab + '"/></w:tabs>' : '') +
+    '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 60 : o.after) + '"' + (o.line ? ' w:line="' + o.line + '" w:lineRule="auto"' : '') + '/>' +
+    (o.ind != null || o.indR != null ? '<w:ind w:left="' + (o.ind || 0) + '" w:right="' + (o.indR || 0) + '"' + (o.hang ? ' w:hanging="' + o.hang + '"' : '') + '/>' : '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>'; };
+  const tc = (w, inhoud, o) => { o = o || {}; return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.randen ? '<w:tcBorders>' + o.randen + '</w:tcBorders>' : '') + (o.shd ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.shd + '"/>' : '') +
+    '<w:tcMar><w:top w:w="' + (o.t || 0) + '" w:type="dxa"/><w:bottom w:w="' + (o.b || 0) + '" w:type="dxa"/><w:left w:w="' + (o.l || 0) + '" w:type="dxa"/><w:right w:w="' + (o.r || 0) + '" w:type="dxa"/></w:tcMar>' + (o.va ? '<w:vAlign w:val="' + o.va + '"/>' : '') + '</w:tcPr>' + inhoud + '</w:tc>'; };
+  const tabel = (kolommen, rijen, o) => { o = o || {}; return '<w:tbl><w:tblPr><w:tblW w:w="' + kolommen.reduce((a, b) => a + b, 0) + '" w:type="dxa"/>' + (o.cs ? '<w:tblCellSpacing w:w="' + o.cs + '" w:type="dxa"/>' : '') + W_GEEN_RAND + '<w:tblLayout w:type="fixed"/><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid>' + kolommen.map(k => '<w:gridCol w:w="' + k + '"/>').join("") + '</w:tblGrid>' + rijen.map(x => '<w:tr>' + x + '</w:tr>').join("") + '</w:tbl>'; };
+  const rand = (kant, kleur, dik) => '<w:' + kant + ' w:val="single" w:sz="' + (dik || 4) + '" w:space="0" w:color="' + kleur + '"/>';
+  const nb = s => s.replace(/ /g, " ");
   let body = "";
-  const titleP = p(r(vt("Dagbeschouwing", "Daily reflection"), {b: 1, sz: 52, c: TH.hex}), {after: 40}) + p(r(cap(longDate2(e.date)) + (d !== null ? "  ·  " + aantal(d, "dag", "dagen", "day", "days") + " clean" : ""), {sz: 22, c: GRAY}), {after: 0});
-  if(F){
-    // feestelijke kop: gekleurd vlak met bovenregel, titel en datum; rechts groot het getal van de mijlpaal
-    const nb = '<w:tblBorders>' + ["top","left","bottom","right","insideH","insideV"].map(x => '<w:' + x + ' w:val="nil"/>').join("") + '</w:tblBorders>';
-    const tc = (w, inner, va) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="' + F.hex + '"/><w:tcMar><w:top w:w="260" w:type="dxa"/><w:bottom w:w="260" w:type="dxa"/><w:left w:w="320" w:type="dxa"/><w:right w:w="320" w:type="dxa"/></w:tcMar><w:vAlign w:val="' + va + '"/></w:tcPr>' + inner + '</w:tc>';
-    const W1 = "FFFFFF", deel = F.kort.split(" "), getal = /^\d+$/.test(deel[0]) ? deel[0] : "★";
-    const links = p(r("✦  " + F.kick, {b: 1, sz: 16, c: W1, sp: 30}), {after: 80}) + p(r(F.titel, {b: 1, sz: 54, c: W1}), {after: 60}) + p(r(vt("Dagbeschouwing · ", "Daily reflection · ") + cap(longDate2(e.date)), {sz: 21, c: W1}), {after: 0});
-    const rechts = p(r(getal, {b: 1, sz: 72, c: W1}), {jc: "center", after: 0}) + p(r(deel.slice(1).join(" ").replace(/\s*(clean|nuchter)$/i, ""), {b: 1, sz: 20, c: W1}), {jc: "center", after: 0});
-    body += '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/>' + nb + '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="7600"/><w:gridCol w:w="2038"/></w:tblGrid><w:tr>' +
-      tc(7600, links, "center") + tc(2038, rechts, "center") + '</w:tr></w:tbl>' + p("", {after: 200});
-  } else if(withLogo){
-    const EMU = 594360;
-    const pic = '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + EMU + '" cy="' + EMU + '"/><wp:docPr id="1" name="Logo Mijn dag"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId3"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + EMU + '" cy="' + EMU + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
-    const nb = '<w:tblBorders>' + ["top","left","bottom","right","insideH","insideV"].map(x => '<w:' + x + ' w:val="nil"/>').join("") + '</w:tblBorders>';
-    const tc = (w, inner, va) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:tcMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tcMar><w:vAlign w:val="' + va + '"/></w:tcPr>' + inner + '</w:tc>';
-    body += '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/>' + nb + '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="8200"/><w:gridCol w:w="1438"/></w:tblGrid><w:tr>' +
-      tc(8200, titleP, "center") + tc(1438, p(pic, {jc: "right", after: 0}), "center") + '</w:tr></w:tbl>' + p("", {after: 200});
-  } else {
-    body += titleP + p("", {after: 200});
-  }
-  const cell = (label, value) => '<w:tc><w:tcPr><w:tcW w:w="3060" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="' + TH.softHex + '"/><w:tcMar><w:top w:w="140" w:type="dxa"/><w:bottom w:w="140" w:type="dxa"/><w:left w:w="180" w:type="dxa"/><w:right w:w="180" w:type="dxa"/></w:tcMar></w:tcPr>' +
-    p(r(label, {sz: 15, c: GRAY, caps: 1, sp: 10}), {after: 40}) + p(r(value || "–", {b: 1, sz: 24}), {after: 0}) + '</w:tc>';
-  const none = '<w:tblBorders>' + ["top","left","bottom","right","insideH","insideV"].map(x => '<w:' + x + ' w:val="nil"/>').join("") + '</w:tblBorders>';
-  body += '<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblCellSpacing w:w="60" w:type="dxa"/>' + none + '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="3120"/><w:gridCol w:w="3120"/><w:gridCol w:w="3120"/></w:tblGrid><w:tr>' +
-    cell(vt("Naam", "Name"), settings.naam || "") + cell(vt("Dagen nuchter/clean", "Days sober/clean"), d === null ? "" : String(d)) + cell(vt("Datum", "Date"), shortDate(e.date)) + '</w:tr></w:tbl>';
-  if(F){
-    // vak "Vandaag is een bijzondere dag": zacht vlak met een dikke streep links in de kleur van de keytag
-    body += p("", {after: 120}) + '<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="9360"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="9360" w:type="dxa"/><w:tcBorders><w:top w:val="nil"/><w:right w:val="nil"/><w:bottom w:val="nil"/><w:left w:val="single" w:sz="36" w:space="0" w:color="' + F.hex + '"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="' + F.softHex + '"/><w:tcMar><w:top w:w="180" w:type="dxa"/><w:bottom w:w="180" w:type="dxa"/><w:left w:w="280" w:type="dxa"/><w:right w:w="280" w:type="dxa"/></w:tcMar></w:tcPr>' +
-      p(r(vt("Vandaag is een bijzondere dag", "Today is a special day"), {b: 1, sz: 25}), {after: 60}) + p(r(F.tekst, {sz: 21}), {after: 0}) + '</w:tc></w:tr></w:tbl>';
-  }
-  body += p(r(vt("Bij een dagbeschouwing doe je zelfonderzoek. Je gaat na wat er op de dag goed verlopen is en wat voor verbetering vatbaar is. Wees open en eerlijk.", "In a daily reflection you take a personal inventory. You look at what went well during the day and what could be better. Be open and honest."), {i: 1, sz: 19, c: GRAY}), {before: 240, after: 120});
-  // slaap (vast blok bovenaan de dagbeschouwing): kop met maantje en vier vakjes in zacht paars
-  const slV = typeof slaapVakjes === "function" ? slaapVakjes(e) : null;
-  if(slV){
-    body += p(r("☾   ", {b: 1, sz: 24, c: SLAAP_KLEUR}) + r(vt("Hoe heb ik geslapen?", "How did I sleep?"), {b: 1, sz: 23}), {keep: 1, bdrTop: 1, before: 280, after: 120});
-    const sw = 2310, sc = (label, value) => '<w:tc><w:tcPr><w:tcW w:w="' + sw + '" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="EEEBF8"/><w:tcMar><w:top w:w="120" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar></w:tcPr>' +
-      p(r(label, {sz: 14, c: GRAY, caps: 1, sp: 6}), {after: 30}) + p(r(value || "–", {b: 1, sz: 22, c: value ? INK : GRAY}), {after: 0}) + '</w:tc>';
-    body += '<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblCellSpacing w:w="40" w:type="dxa"/>' + none + '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + slV.map(() => '<w:gridCol w:w="' + sw + '"/>').join("") + '</w:tblGrid><w:tr>' +
-      slV.map(([l, v]) => sc(l, v)).join("") + '</w:tr></w:tbl>';
-  }
-  // ochtendmoment (alleen als het is ingevuld); de slaap staat dan al in het blok hierboven
-  let ochR = ochtendRegels(e);
-  if(ochR && slV){ ochR = ochR.filter(x => x[0] !== vt("Slaap", "Sleep")); if(!ochR.length) ochR = null; }
-  if(ochR){
-    body += p(r("☀   ", {b: 1, sz: 24, c: "E0A020"}) + r(vt("Ochtend", "Morning"), {b: 1, sz: 23}), {keep: 1, bdrTop: 1, before: 280, after: 100});
-    ochR.forEach(([k, v]) => { body += p(r(k + ": ", {b: 1, sz: 21}) + r(v, {sz: 21}), {ind: 400, after: 40}); });
-  }
-  QUESTIONS.forEach((q, i) => {
-    body += p(r(String(i + 1) + "   ", {b: 1, sz: 24, c: TH.hex}) + r(qTitle(q), {b: 1, sz: 23}), {keep: 1, bdrTop: 1, before: 280, after: 100});
-    answerLines(q, e).forEach(l => {
-      if(l.k === "head") body += p(r(l.t, {b: 1, sz: 18, c: TH.hex}), {keep: 1, ind: 400, before: 100, after: 40});
-      else if(l.k === "bullet") body += p(r("•", {b: 1, c: TH.hex, sz: 22}) + r("  " + l.t, {sz: 21}), {ind: 680, hang: 260, after: 30});
-      else if(l.k === "label") body += p(r(l.t, {b: 1, sz: 21}), {ind: 400, after: 40});
-      else if(l.k === "empty") body += p(r("–", {sz: 21, c: GRAY}), {ind: 400, after: 40});
-      else if(l.k === "blank") body += p("", {ind: 400, after: 40});
-      else body += p(r(l.t, {sz: 21}), {ind: 400, after: 40});
+  // kop: de lucht als plaatje boven aan de pagina, de tekst begint eronder
+  body += p(wPlaatje("rId10", 1, "Lucht", PW, DO_KOP_H * .75, "boven"), {after: 0});
+  body += p(r(vt("Bij een dagbeschouwing doe je zelfonderzoek. Je gaat na wat er op de dag goed verlopen is en wat voor verbetering vatbaar is. Wees open en eerlijk.", "In a daily reflection you take a personal inventory. You look at what went well during the day and what could be better. Be open and honest."), {i: 1, sz: 17, c: WD.zacht}), {before: 80, after: 200});
+  // kaart met een gekleurde streep links (mijlpaal, ochtend)
+  const kaart = (titel, regels, vul, streep) => {
+    body += tabel([TW], [tc(TW, p(r(titel, {b: 1, font: "Georgia", sz: 23, c: WD.navy}), {after: 60}) + regels.map(t => p(r(t, {sz: 19}), {after: 30})).join(""),
+      {shd: vul, randen: rand("left", streep, 24), t: 160, b: 140, l: 280, r: 200})]) + p("", {after: 160});
+  };
+  if(F) kaart(vt("Vandaag is een bijzondere dag", "Today is a special day"), [F.tekst], F.softHex, F.hex);
+  const ochR = ochtendRegels(e), slV = typeof slaapVakjes === "function" ? slaapVakjes(e) : null;
+  const och = ochR ? ochR.filter(x => !(slV && x[0] === vt("Slaap", "Sleep"))) : null;
+  if(och && och.length) kaart(vt("Ochtend", "Morning"), och.map(([k, v]) => k + ": " + v), "FCF6EA", WD.goud2);
+  // de vragen: één tabel, links het nummer, rechts de gouden lijn met de vraag en het antwoord
+  const NRW = 760, INW = TW - NRW, GOUDEN = ["q4", "q10", "trots"];
+  const pillen = (items, goud) => {
+    let uit = "", rij = [];
+    const klaar = () => { if(rij.length) uit += p(rij.join(r("  ", {sz: 17})), {after: 60, line: 360}); rij = []; };
+    items.forEach(t => {
+      const s = doLabel(t);
+      if(s.length > 70){ klaar(); uit += p(r("•", {b: 1, c: WD.goud, sz: 20}) + r("  " + t, {sz: 20}), {ind: 260, hang: 260, after: 40}); return; }
+      rij.push(r(" " + (s.length <= 45 ? nb(s) : s) + " ", {sz: 17, c: goud ? "7A5615" : WD.navy2, shd: goud ? "FBF3E3" : "F1F2F8", bdr: goud ? "EFD9AD" : "E0E3EF"}));
     });
+    klaar();
+    return uit;
+  };
+  const regels = (lines, goud) => {
+    let uit = "";
+    for(let n = 0; n < lines.length; n++){
+      const l = lines[n];
+      if(l.k === "bullet"){ const g = []; while(n < lines.length && lines[n].k === "bullet"){ g.push(lines[n].t); n++; } n--; uit += pillen(g, goud); }
+      else if(l.k === "head") uit += p(r(l.t, {b: 1, caps: 1, sz: 14, c: WD.zacht, sp: 14}), {keep: 1, before: 80, after: 50});
+      else if(l.k === "label") uit += p(r(l.t, {b: 1, sz: 20}), {after: 40});
+      else if(l.k === "empty") uit += p(r("–", {sz: 20, c: WD.zacht}), {after: 40});
+      else if(l.k === "blank") uit += p("", {after: 40});
+      else uit += p(r(l.t, {sz: 20}), {after: 40});
+    }
+    return uit;
+  };
+  const rijen = QUESTIONS.map((q, i) => {
+    let lines = answerLines(q, e);
+    const a = e.answers && e.answers[q.id];
+    const badge = q.type === "scale" && a && a.level ? optLabel(q, a.level) : null;
+    if(badge && lines[0] && lines[0].k === "label") lines = lines.slice(1);
+    const cijfer = q.type === "score" ? parseInt(e.cijfer, 10) : 0;
+    if(cijfer > 0) lines = lines.filter(l => l.k !== "label" && l.k !== "empty");
+    let inhoud = p(r(qTitle(q), {b: 1, font: "Georgia", sz: 25, c: WD.navy}) + (badge ? '<w:r><w:tab/></w:r>' + r(" " + nb(badge) + " ", {b: 1, caps: 1, sz: 14, c: WD.goud, sp: 12, bdr: WD.goud2}) : ""),
+      {keep: 1, tab: badge ? INW - 300 : 0, after: 80});
+    const groepen = []; let alleenGroepen = true;
+    lines.forEach(l => { if(l.k === "head") groepen.push({kop: l.t, items: []}); else if(groepen.length && (l.k === "bullet" || l.k === "text")) groepen[groepen.length - 1].items.push(l.t); else if(l.k !== "blank") alleenGroepen = false; });
+    if(q.id === "q11" && alleenGroepen && groepen.length >= 2 && groepen.length <= 3){
+      const gw = Math.floor((INW - 300 - (groepen.length - 1) * 120) / groepen.length);
+      inhoud += tabel(groepen.map(() => gw), [groepen.map(g => tc(gw, p(r(g.kop.replace(/:\s*$/, ""), {b: 1, font: "Georgia", sz: 20, c: WD.navy}), {after: 60}) + g.items.map(t => p(r(doLabel(t), {sz: 18}), {after: 20})).join(""),
+        {shd: "F7F8FC", randen: ["top", "left", "bottom", "right"].map(k => rand(k, "E0E3EF")).join(""), t: 120, b: 120, l: 160, r: 120})).join("")], {cs: 60}) + p("", {after: 0});
+    } else if(cijfer > 0){
+      inhoud += tabel([1300, INW - 300 - 1300], [tc(1300, p(wPlaatje("rId12", 4, "Cijfer", 46, 46), {after: 0}), {va: "center"}) + tc(INW - 300 - 1300, regels(lines, false) || p("", {after: 0}), {va: "center"})]) + p("", {after: 0});
+    } else inhoud += regels(lines, GOUDEN.indexOf(q.id) >= 0);
+    const laatste = i === QUESTIONS.length - 1;
+    return tc(NRW, p(wPlaatje("rId" + (20 + i), 100 + i, "Nummer " + (i + 1), 27, 27), {after: 0}), {t: 40}) +
+      tc(INW, inhoud, {randen: rand("left", WD.goud2, 12) + (laatste ? "" : rand("bottom", WD.sep)), t: 40, b: laatste ? 120 : 240, l: 300});
   });
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' + body +
-    '<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>' +
-    (F ? '<w:pgBorders w:offsetFrom="page">' + ["top", "left", "bottom", "right"].map(x => '<w:' + x + ' w:val="single" w:sz="12" w:space="22" w:color="' + F.randHex + '"/>').join("") + '</w:pgBorders>' : "") +
-    '</w:sectPr></w:body></w:document>';
+  body += tabel([NRW, INW], rijen);
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + W_NS + '><w:body>' + body +
+    '<w:sectPr><w:headerReference w:type="default" r:id="rId4"/><w:headerReference w:type="first" r:id="rId5"/><w:footerReference w:type="default" r:id="rId2"/><w:footerReference w:type="first" r:id="rId3"/>' +
+    '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1700" w:right="' + MARGE + '" w:bottom="1000" w:left="' + MARGE + '" w:header="0" w:footer="480" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>';
 }
 function footerXml(e){
-  const rr = t => '<w:r><w:rPr><w:color w:val="8A928F"/><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>';
-  const fld = '<w:r><w:rPr><w:color w:val="8A928F"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:color w:val="8A928F"/><w:sz w:val="16"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:color w:val="8A928F"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:color w:val="8A928F"/><w:sz w:val="16"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:color w:val="8A928F"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>';
   const F = typeof dagFeest === "function" ? dagFeest(e) : null;
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr>' + rr(vt("Mijn dag  ·  Dagbeschouwing ", "My day  ·  Daily reflection ") + shortDate(e.date) + (F ? "  ·  " + F.kort : "") + vt("  ·  pagina ", "  ·  page ")) + fld + '</w:p></w:ftr>';
+  const rr = t => '<w:r><w:rPr><w:caps/><w:color w:val="9AA0B3"/><w:spacing w:val="10"/><w:sz w:val="14"/></w:rPr><w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>';
+  const fld = ["begin", null, "separate", "1", "end"].map((x, i) => '<w:r><w:rPr><w:color w:val="9AA0B3"/><w:sz w:val="14"/></w:rPr>' + (i === 1 ? '<w:instrText xml:space="preserve"> PAGE </w:instrText>' : i === 3 ? '<w:t>1</w:t>' : '<w:fldChar w:fldCharType="' + x + '"/>') + '</w:r>').join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + W_NS + '><w:p><w:pPr><w:jc w:val="center"/></w:pPr>' +
+    rr(vt("Mijn dag", "My day") + "  ·  " + (F ? F.kort + "  ·  " : "") + vt("Dagbeschouwing van ", "Daily reflection of ") + longDate2(e.date) + "  ·  ") + fld + '</w:p></w:ftr>';
 }
 const DOCX_PARTS = {
   "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>',
@@ -176,13 +202,31 @@ const DOCX_PARTS = {
   // taal van het Word-document volgt de gekozen taal (getter: Object.assign neemt de waarde van dat moment over)
   get "word/styles.xml"(){ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="' + locale() + '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>'; }
 };
-window.__dagDocParts = (e, withLogo) => {
-  const parts = Object.assign({}, DOCX_PARTS, {"word/document.xml": documentXml(e, withLogo), "word/footer1.xml": footerXml(e)});
-  if(withLogo){
-    parts["[Content_Types].xml"] = parts["[Content_Types].xml"].replace('<Default Extension="xml"', '<Default Extension="png" ContentType="image/png"/><Default Extension="xml"');
-    parts["word/_rels/document.xml.rels"] = parts["word/_rels/document.xml.rels"].replace('</Relationships>', '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/></Relationships>');
-  }
-  return parts;
+// alle onderdelen van het Word-bestand (tekst en plaatjes)
+window.__dagDocParts = async e => {
+  const nQ = QUESTIONS.length, cijfer = parseInt(e.cijfer, 10);
+  const [kop, strook] = await Promise.all([dagKopCanvas(e, 2.2), dagStrookCanvas(e, 2.2)]);
+  const media = {"word/media/kop.jpg": doBytes(doBin(kop, true)), "word/media/strook.jpg": doBytes(doBin(strook, true))};
+  for(let i = 0; i < nQ; i++) media["word/media/nr" + (i + 1) + ".png"] = doBytes(doBin(await dagNummerCanvas(i + 1)));
+  media["word/media/ring.png"] = doBytes(doBin(await dagRingCanvas(cijfer > 0 ? cijfer : 0)));
+  const rel = (id, type, doel) => '<Relationship Id="' + id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/' + type + '" Target="' + doel + '"/>';
+  const RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+  const hdr = inhoud => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ' + W_NS + '><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>' + inhoud + '</w:p></w:hdr>';
+  const ov = (deel, type) => '<Override PartName="/word/' + deel + '" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.' + type + '+xml"/>';
+  const voet = footerXml(e);
+  return Object.assign({
+    "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/>' +
+      ov("document.xml", "document.main") + ov("styles.xml", "styles") + ov("footer1.xml", "footer") + ov("footer2.xml", "footer") + ov("header1.xml", "header") + ov("header2.xml", "header") + '</Types>',
+    "_rels/.rels": DOCX_PARTS["_rels/.rels"],
+    "word/_rels/document.xml.rels": RELS + rel("rId1", "styles", "styles.xml") + rel("rId2", "footer", "footer1.xml") + rel("rId3", "footer", "footer2.xml") + rel("rId4", "header", "header1.xml") + rel("rId5", "header", "header2.xml") +
+      rel("rId10", "image", "media/kop.jpg") + rel("rId12", "image", "media/ring.png") + Array.from({length: nQ}, (_, i) => rel("rId" + (20 + i), "image", "media/nr" + (i + 1) + ".png")).join("") + '</Relationships>',
+    "word/_rels/header1.xml.rels": RELS + rel("rId1", "image", "media/strook.jpg") + '</Relationships>',
+    "word/styles.xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/><w:lang w:val="' + locale() + '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>',
+    "word/document.xml": documentXml(e),
+    "word/header1.xml": hdr(wPlaatje("rId1", 2, "Strook", 595.28, 86 * .75, "achter")),
+    "word/header2.xml": hdr(""),
+    "word/footer1.xml": voet, "word/footer2.xml": voet
+  }, media);
 };
 
 $("saveDocx").onclick = async () => {
@@ -193,10 +237,8 @@ $("saveDocx").onclick = async () => {
   try{
     if(!window.JSZip) throw {code:"nozip"};
     const zip = new JSZip();
-    let logo = null; try{ logo = await logoPng(240); }catch(err){ logo = null; }
-    const parts = window.__dagDocParts(sumEntry, !!logo);
+    const parts = await window.__dagDocParts(sumEntry);
     Object.keys(parts).forEach(k=>zip.file(k, parts[k]));
-    if(logo) zip.file("word/media/logo.png", logo);
     const blob = await zip.generateAsync({type:"blob", mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
     await offerFile(vt("Dagbeschouwing ", "Daily reflection ")+sumEntry.date+".docx", blob, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     msg.textContent = ""; toast(vt("Bestand gemaakt. Kies Mail om het te versturen.", "File created. Choose Mail to send it."));

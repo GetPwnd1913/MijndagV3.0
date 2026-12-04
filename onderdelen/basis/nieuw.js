@@ -4,8 +4,12 @@
 // Verschijnt elke keer, tot je "Niet meer laten zien" aanvinkt: dan staat settings.nieuwGezien = NIEUW_VERSIE.
 // Bij een volgende update met nieuws: NIEUW_VERSIE en NIEUW_ITEMS aanpassen, dan komt het venster weer.
 // Op een nieuw toestel komt eerst de uitleg (uitleg.js); dan niet ook nog dit venster.
-const NIEUW_VERSIE = "2026-12-04";
+const NIEUW_VERSIE = "2026-12-04-2";
 const NIEUW_ITEMS = [
+  {icoon: "book", kleur: "var(--accent)", naar: "today",
+   t: "Je dagbeschouwing in een nieuw jasje", te: "Your daily reflection in a new look",
+   u: "Het PDF- en Word-bestand van je dagbeschouwing zijn helemaal vernieuwd: een lucht die past bij het moment van invullen, je cijfer en dagen clean bovenaan, en alle vragen overzichtelijk onder elkaar.",
+   ue: "The PDF and Word file of your daily reflection have been completely renewed: a sky that matches the moment you filled it in, your score and days clean at the top, and all questions neatly one below the other."},
   {icoon: "heart", kleur: "var(--accent)", naar: "today",
    t: "Service bijhouden", te: "Keep track of service",
    u: "Tik bij vraag 4 op “service gedaan” en kies je servicetaak, zoals koffie persoon, greeter of voorzitter. In je weekterugblik zie je hoe vaak je service deed.",
@@ -26,18 +30,10 @@ const NIEUW_ITEMS = [
    t: "Jouw weg door de seizoenen", te: "Your road through the seasons",
    u: "Jouw weg verandert mee met het seizoen, en je volgende keytag loopt langzaam vol met kleur.",
    ue: "Your road changes with the seasons, and your next keytag slowly fills up with colour."},
-  {icoon: "award", kleur: "var(--warm)", naar: "home",
-   t: "Tik op een mijlpaal", te: "Tap a milestone",
-   u: "Er is iets veranderd op Jouw weg. Tik op een van je keytags en kijk wat er gebeurt.",
-   ue: "Something has changed on Your road. Tap one of your keytags and see what happens."},
   {icoon: "gschema", kleur: "var(--accent)", naar: "werkboek",
    t: "Mijn werkboek", te: "My workbook",
    u: "Nieuw in het menu: zes opdrachten zoals je ze in de verslavingszorg meekrijgt. Terugvalpreventieplan, Nee zeggen, G-schema, Beslisbalans, Netwerkkaart en Plezierlijst. Je kunt ze downloaden als Word of PDF.",
    ue: "New in the menu: six assignments like the ones you get in addiction care. Relapse prevention plan, Saying no, ABC diary, Decision balance, Network map and Fun list. You can download them as Word or PDF."},,
-  {icoon: "plezier", kleur: "var(--warm)", naar: "sos",
-   t: "Pot met mooie momenten", te: "Jar of good moments",
-   u: "Schud de pot in je noodplan en lees terug waar je dankbaar en trots op was. Je eigen woorden, van je eigen goede dagen.",
-   ue: "Shake the jar in your emergency plan and read back what you were grateful for and proud of. Your own words, from your own good days."},,
 ];
 const nieuwNodig = () => settings.nieuwGezien !== NIEUW_VERSIE;
 async function nieuwNietMeer(){
