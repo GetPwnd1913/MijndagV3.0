@@ -62,12 +62,18 @@ async function renderHistory(){
   v.appendChild(keuze);
   const toon = histAlleenSter ? list.filter(e => e.ster) : list;
   if(!toon.length){ const n = note(vt("Nog geen dagen met een ster. Tik op het sterretje bij een dag om hem te bewaren.", "No starred days yet. Tap the star next to a day to keep it.")); n.style.cssText = "margin:12px 4px;font-size:var(--fs-tekst)"; v.appendChild(n); }
+  let histMaand = "";
   toon.forEach(e=>{
+    // kopje per maand; in de regel zelf staat dan alleen de dag ("zondag 29")
+    const mk = e.date.slice(0, 7);
+    if(mk !== histMaand){ histMaand = mk; v.appendChild(histMaandKaart(mk, toon)); }
     const c=document.createElement("div"); c.className="card item";
     const first = ((e.answers&&e.answers.q1&&e.answers.q1.text)||"").trim();
     c.innerHTML='<div class="emo"></div><div style="flex:1;min-width:0"><div class="t"></div><div class="s"></div></div><div style="color:var(--muted);display:flex"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>';
     c.querySelector(".emo").textContent = e.cijfer || "–";
-    c.querySelector(".t").textContent = niceDate(e.date);
+    { const n = +e.cijfer; c.querySelector(".emo").dataset.niveau = !n ? 0 : n <= 4 ? 1 : n <= 6 ? 2 : n <= 7 ? 3 : 4; }   // kleur van het cijfer (--k1 … --k4)
+    { const t = todayKey(), gis = keyOf(new Date(Date.now() - 864e5)), dag = parseKey(e.date).toLocaleDateString(locale(), {weekday: "long", day: "numeric"});
+      c.querySelector(".t").textContent = (e.date === t ? vt("Vandaag · ", "Today · ") : e.date === gis ? vt("Gisteren · ", "Yesterday · ") : "") + dag; }
     c.querySelector(".s").textContent = first.replace(/\n+/g," ") || vt("Bekijk dagbeschouwing", "View daily reflection");
     // ochtendvoornemen (alleen als het is ingevuld): "☀ mijn sponsor bellen ✓"
     if(e.ochtend && e.ochtend.voornemen){
@@ -79,4 +85,26 @@ async function renderHistory(){
     c.insertBefore(sterKnop(e, false, () => { if(histAlleenSter) renderHistory(); else { const k = v.querySelector(".histkeuze button:last-child"); if(k) k.textContent = "★ " + vt("Met ster", "Starred") + " (" + list.filter(x => x.ster).length + ")"; } }), c.lastElementChild);
     v.appendChild(c);
   });
+}
+
+// kaart boven elke maand: naam, gemiddeld cijfer, aantal dagen en een staafje per dag in de kleur van het cijfer
+function histMaandKaart(mk, dagen){
+  const [jr, mn] = mk.split("-").map(Number), n = new Date(jr, mn, 0).getDate();
+  const cijfer = {}; dagen.forEach(e => { if(e.date.slice(0, 7) === mk) cijfer[+e.date.slice(8)] = +e.cijfer || 0; });
+  const ingevuld = Object.keys(cijfer).length, met = Object.values(cijfer).filter(c => c > 0);
+  const gem = met.length ? met.reduce((a, b) => a + b, 0) / met.length : 0;
+  const k = el("div", "histmaand");
+  const kop = el("div", "hmkop");
+  kop.appendChild(el("div", "hmnaam", parseKey(mk + "-01").toLocaleDateString(locale(), {month: "long", year: "numeric"})));
+  if(gem){ const g = el("div", "hmgem"); g.appendChild(el("b", null, gem.toFixed(1).replace(".", isEn() ? "." : ","))); g.appendChild(el("small", null, vt("gemiddeld", "average"))); kop.appendChild(g); }
+  k.appendChild(kop);
+  k.appendChild(el("div", "hmsub", ingevuld + " " + vt(ingevuld === 1 ? "dag ingevuld" : "dagen ingevuld", ingevuld === 1 ? "day filled in" : "days filled in")));
+  const balk = el("div", "hmbalk"); balk.setAttribute("aria-hidden", "true");
+  for(let d = 1; d <= n; d++){
+    const c = cijfer[d], s = el("i");
+    if(c !== undefined){ s.style.height = (c ? 18 + c * 8 : 14) + "%"; s.dataset.niveau = !c ? 0 : c <= 4 ? 1 : c <= 6 ? 2 : c <= 7 ? 3 : 4; }
+    balk.appendChild(s);
+  }
+  k.appendChild(balk);
+  return k;
 }

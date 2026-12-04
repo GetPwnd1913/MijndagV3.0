@@ -2818,3 +2818,79 @@
   /* ---- Glans, deel 2: kopjes op het beginscherm in de sierletter ---- */
   .homekop{font-family:var(--serif);font-weight:500;font-size:calc(24px*var(--ts));letter-spacing:-.015em;color:var(--ink);text-transform:none;margin:30px 2px 12px}
   .datumregel{text-transform:uppercase;letter-spacing:.1em;font-size:var(--fs-bijschrift);font-weight:700}
+
+  /* ---- Glans, deel 3: vraagkaarten van de dagbeschouwing in de kleur van de vraag (dag-stijl.js) ---- */
+  #questions .card.dbk:not(.fs){position:relative;overflow:hidden;
+    background:radial-gradient(110% 80% at 0% 0%,color-mix(in srgb,var(--k) 15%,transparent) 0%,transparent 60%),linear-gradient(180deg,var(--glas-top),var(--glas-onder));
+    border-color:color-mix(in srgb,var(--k) 18%,var(--glas-rand))}
+  #questions .card.dbk:not(.fs)::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--k);opacity:.35;pointer-events:none}
+  #questions .card.dbk.done:not(.fs)::after{opacity:1;box-shadow:0 0 12px 1px color-mix(in srgb,var(--k) 60%,transparent)}
+  #questions .card.dbk.done:not(.fs){border-color:color-mix(in srgb,var(--k) 40%,var(--glas-rand))}
+  .qtag{font-size:var(--fs-bijschrift);font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--k) 78%,var(--ink));margin:0 0 2px}
+  html[data-donker] .qtag{color:color-mix(in srgb,var(--k) 70%,#fff)}
+  .qic{position:relative;border:1.5px solid color-mix(in srgb,var(--k) 30%,transparent);
+    background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--k) 8%,#fff),color-mix(in srgb,var(--k) 20%,#fff));color:color-mix(in srgb,var(--k) 80%,#000)}
+  html[data-donker] .qic{background:color-mix(in srgb,var(--k) 18%,transparent);color:color-mix(in srgb,var(--k) 70%,#fff)}
+  .card.done .qic,html[data-donker] .card.done .qic,#questions.stap .card.dbk .qic{border-color:transparent;color:#fff;
+    background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--k) 55%,#fff),var(--k) 55%,color-mix(in srgb,var(--k) 75%,#000));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 4px color-mix(in srgb,var(--k) 16%,transparent),0 8px 16px -8px var(--k)}
+  #questions .card.dbk .qtitle{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  #questions .card.dbk .fsum{color:var(--muted)}
+
+  /* ---- Glans, deel 3: Eerdere dagen per maand, cijfer in de kleur van de dag ---- */
+  .histmaand{margin:22px 4px 10px;font-family:var(--serif);font-weight:500;font-size:calc(22px*var(--ts));letter-spacing:-.015em;color:var(--ink)}
+  .histmaand::first-letter{text-transform:uppercase}
+  .hist .card.item{padding:14px 12px 14px 14px;margin-bottom:10px}
+  .hist .emo{width:48px;height:48px;border-radius:16px;font-family:var(--serif);font-weight:600;font-size:calc(22px*var(--ts));
+    color:#1d2321;background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--kc,var(--k0)) 55%,#fff),var(--kc,var(--k0)));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px -8px var(--kc,var(--k0))}
+  .hist .emo[data-niveau="1"]{--kc:var(--k1)} .hist .emo[data-niveau="2"]{--kc:var(--k2)} .hist .emo[data-niveau="3"]{--kc:var(--k3)} .hist .emo[data-niveau="4"]{--kc:var(--k4)}
+  .hist .emo[data-niveau="0"]{color:var(--muted)}
+  .hist .t{font-size:calc(17px*var(--ts));text-wrap:balance}
+
+  /* ---- Glans, deel 4: spectaculairder — pictogramtegel per vraag en kaarten in kleurverloop ---- */
+  #questions .card.dbk:not(.fs){
+    background:linear-gradient(135deg,color-mix(in srgb,var(--k) 24%,transparent) 0%,color-mix(in srgb,var(--k) 6%,transparent) 42%,transparent 70%),
+      radial-gradient(70% 60% at 100% 100%,color-mix(in srgb,var(--k) 10%,transparent),transparent 70%),linear-gradient(180deg,var(--glas-top),var(--glas-onder))}
+  #questions .card.dbk.done:not(.fs){box-shadow:var(--glas-licht),0 0 0 1px color-mix(in srgb,var(--k) 30%,transparent),0 14px 34px -16px color-mix(in srgb,var(--k) 70%,transparent)}
+  .qic.metic{position:relative;width:50px;height:50px;border-radius:16px;border:0;color:#fff;
+    background:radial-gradient(120% 120% at 25% 15%,color-mix(in srgb,var(--k) 45%,#fff) 0%,var(--k) 55%,color-mix(in srgb,var(--k) 70%,#000) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 12px -6px rgba(0,0,0,.25),0 10px 20px -10px var(--k)}
+  html[data-donker] .qic.metic{color:#fff;background:radial-gradient(120% 120% at 25% 15%,color-mix(in srgb,var(--k) 60%,#fff 10%) 0%,var(--k) 60%,color-mix(in srgb,var(--k) 60%,#000) 100%)}
+  .card.dbk:not(.done) .qic.metic{opacity:.92}
+  .qic.metic .qicon{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+  .qic.metic .qnr{position:absolute;right:-6px;bottom:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:grid;place-items:center;
+    font-family:var(--serif);font-size:calc(12px*var(--ts));font-weight:700;line-height:1;color:color-mix(in srgb,var(--k) 85%,#000);background:#fff;
+    box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 30%,#fff),0 3px 6px -2px rgba(0,0,0,.3)}
+  html[data-donker] .qic.metic .qnr{background:#1b1e2c;color:color-mix(in srgb,var(--k) 70%,#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 45%,transparent)}
+  .card.done .qic.metic .qnr{font-size:0;background:var(--k);color:#fff;box-shadow:0 0 0 2px #fff,0 3px 6px -2px rgba(0,0,0,.3)}
+  .card.done .qic.metic .qnr::before{content:"";width:9px;height:5px;margin-top:-2px;border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;transform:rotate(-45deg)}
+  .card.dbk.fold .qic.metic{width:46px;height:46px;font-size:inherit}
+  #questions.stap .card.dbk .qic.metic{width:72px;height:72px;border-radius:22px;font-size:inherit;margin-bottom:6px}
+  #questions.stap .card.dbk .qic.metic .qicon{width:34px;height:34px}
+  #questions.stap .card.dbk .qic.metic .qnr{min-width:28px;height:28px;border-radius:14px;font-size:calc(14px*var(--ts))}
+  #questions .card.fs .qic.metic,#questions.stap .card.dbk.fs .qic.metic{width:40px;height:40px;border-radius:13px}
+  #questions .card.fs .qic.metic .qicon{width:20px;height:20px}
+  #questions .card.fs .qic.metic .qnr{display:none}
+
+  /* ---- Glans, deel 4: maandkaart in Eerdere dagen ---- */
+  .histmaand{position:relative;overflow:hidden;margin:22px 0 12px;padding:16px 16px 14px;border-radius:24px;font-family:inherit;font-size:inherit;letter-spacing:0;
+    background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),linear-gradient(180deg,var(--glas-top),var(--glas-onder));
+    border:1px solid var(--glas-rand);box-shadow:var(--glas-licht),var(--glas-schaduw)}
+  .histmaand::first-letter{text-transform:none}
+  .hmkop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .hmnaam{font-family:var(--serif);font-weight:500;font-size:calc(26px*var(--ts));letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
+  .hmnaam::first-letter{text-transform:uppercase}
+  .hmgem{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+  .hmgem b{font-family:var(--serif);font-weight:600;font-size:calc(30px*var(--ts));color:var(--accent)}
+  .hmgem small{font-size:var(--fs-bijschrift);font-weight:650;color:var(--muted);margin-top:3px}
+  .hmsub{margin-top:4px;font-size:var(--fs-label);font-weight:600;color:var(--muted)}
+  .hmbalk{display:flex;align-items:flex-end;gap:2px;height:46px;margin-top:12px}
+  .hmbalk i{flex:1;height:6%;min-height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+  .hmbalk i[data-niveau]{background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 70%,#fff),var(--kc));box-shadow:0 2px 6px -2px var(--kc)}
+  .hmbalk i[data-niveau="0"]{--kc:var(--k0)} .hmbalk i[data-niveau="1"]{--kc:var(--k1)} .hmbalk i[data-niveau="2"]{--kc:var(--k2)} .hmbalk i[data-niveau="3"]{--kc:var(--k3)} .hmbalk i[data-niveau="4"]{--kc:var(--k4)}
+  @media (prefers-reduced-motion:no-preference){ .hmbalk i[data-niveau]{transform-origin:bottom;animation:hmGroei .7s var(--ease) both} }
+  @keyframes hmGroei{from{transform:scaleY(0)}}
+  /* dagkaart: een zweem van de kleur van de dag */
+  .hist .card.item:has(.emo[data-niveau]){background:linear-gradient(100deg,color-mix(in srgb,var(--kc,transparent) 16%,transparent) 0%,transparent 45%),linear-gradient(180deg,var(--glas-top),var(--glas-onder))}
+  .hist .card.item:has(.emo[data-niveau="1"]){--kc:var(--k1)} .hist .card.item:has(.emo[data-niveau="2"]){--kc:var(--k2)} .hist .card.item:has(.emo[data-niveau="3"]){--kc:var(--k3)} .hist .card.item:has(.emo[data-niveau="4"]){--kc:var(--k4)}

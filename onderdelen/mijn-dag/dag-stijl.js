@@ -16,12 +16,30 @@ const DB_STIJL = {
   q11: {k: "#3a9dc4", t: ["Morgen", "Tomorrow"]},
   q12: {k: "#5b6bd6", t: ["Cijfer", "Score"]}
 };
+// pictogram per vraag (lijnen, 24×24), in een glanzende tegel in de kleur van de vraag
+const DB_ICOON = {
+  q1: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  q2: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  q3: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+  q4: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+  q5: '<path d="M2.5 9c2.4-2 4.6-2 7 0s4.6 2 7 0 3.6-1.4 5 0"/><path d="M2.5 15c2.4-2 4.6-2 7 0s4.6 2 7 0 3.6-1.4 5 0"/>',
+  q6: '<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17h.01"/>',
+  q7: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  q8: '<path d="M12 20v-8"/><path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/><path d="M12 14.5c0-3-2.3-5-5.5-5 0 3 2.3 5 5.5 5z"/>',
+  q9: '<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/>',
+  q10: '<path d="M4 10.5h16v3H4z"/><path d="M5.5 13.5V20h13v-6.5M12 10.5V20"/><path d="M12 10.5C9.5 10.5 7.5 9 8 7.2s3.2-1.4 4 3.3c.8-4.7 3.5-5.1 4-3.3s-1.5 3.3-4 3.3z"/>',
+  trots: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5a3 3 0 0 0 3 3.5M16 5.5h3a3 3 0 0 1-3 3.5M12 13v4M8.5 20.5h7M9.5 17h5"/>',
+  q11: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+  q12: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z"/>'
+};
 // rond kleurvlak met het nummer (sierletter) in de kop van een vraagkaart; vol gekleurd als de vraag klaar is
 function dbStijlKaart(card, q, nr){
   const st = DB_STIJL[q.id]; if(!st) return;
   card.style.setProperty("--k", st.k); card.classList.add("dbk");
   const t = el("span", "qic", String(nr)); t.setAttribute("aria-hidden", "true");
+  if(DB_ICOON[q.id]){ t.classList.add("metic"); t.innerHTML = '<svg class="qicon" viewBox="0 0 24 24" aria-hidden="true">' + DB_ICOON[q.id] + '</svg><b class="qnr">' + nr + '</b>'; }
   const h = card.querySelector(".qhead"); if(h) h.insertBefore(t, h.firstChild);
+  const titel = card.querySelector(".qtitle"); if(titel) titel.parentNode.insertBefore(el("div", "qtag", vt(st.t[0], st.t[1])), titel);   // label in de kleur van de vraag
 }
 // zonneboog: één stip per vraag op een boog; ingevuld = in de kleur van de vraag; de zon staat bij de vraag waar je nu bent
 function dbBoog(kaarten, nu){
