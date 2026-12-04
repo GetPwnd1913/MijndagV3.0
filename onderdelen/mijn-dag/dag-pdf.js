@@ -166,6 +166,9 @@ async function buildPdf(e){
         });
         if(rij) y -= 18.5;
         y -= 1;
+      } else if(l.k === "punt"){
+        // andere vragen: gewone tekst met een gouden bolletje ervoor
+        wrapF(l.t, 10, "F1", w - 11).forEach((r, j) => { ensure(14.5); if(j === 0) rondje(x0 + 3, y - 7.2, 1.7, GOUD); txt(r, x0 + 11, y - 10, 10, "F1", INK); y -= 14.5; });
       } else if(l.k === "head"){
         y -= 4;
         wrapF(l.t.toUpperCase(), 7, "F2", w).forEach(r => { ensure(30); txt(r, x0, y - 8, 7, "F2", MUT, .7); y -= 12; });

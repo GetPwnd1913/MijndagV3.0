@@ -77,6 +77,10 @@ function answerLines(q, e){
   const a = e.answers && e.answers[q.id];
   const lab = q.type === "scale" && a ? optLabel(q, a.level) : null;
   let src = raw.split("\n");
+  // andere vragen (extra-vragen.js): elke regel van het antwoord als gewone tekst met een bolletje ervoor,
+  // ook als er al een streepje, bolletje of nummer ("1.") voor stond; geen labeltjes, zodat elke vraag er hetzelfde uitziet
+  if(typeof isExtraDoc === "function" && isExtraDoc(e))
+    return src.filter(l => l.trim()).map(l => { const o = exportOpsomming(l); return {t: (o !== null ? o : l.trim()).replace(/^\d{1,2}[.)]\s+(?=\S)/, ""), k: "punt"}; });
   if(q.type === "free"){
     // vraag 1: lege regels behouden als witregel (meerdere achter elkaar = één witregel)
     src = src.filter((l, i) => l.trim() !== "" || (i > 0 && src[i-1].trim() !== ""));
@@ -153,6 +157,7 @@ function documentXml(e){
     for(let n = 0; n < lines.length; n++){
       const l = lines[n];
       if(l.k === "bullet"){ const g = []; while(n < lines.length && lines[n].k === "bullet"){ g.push(lines[n].t); n++; } n--; uit += pillen(g, goud); }
+      else if(l.k === "punt") uit += p(r("•", {b: 1, c: WD.goud, sz: 20}) + '<w:r><w:tab/></w:r>' + r(l.t, {sz: 20}), {ind: 260, hang: 260, after: 40});
       else if(l.k === "head") uit += p(r(l.t, {b: 1, caps: 1, sz: 14, c: WD.zacht, sp: 14}), {keep: 1, before: 80, after: 50});
       else if(l.k === "label") uit += p(r(l.t, {b: 1, sz: 20}), {after: 40});
       else if(l.k === "empty") uit += p(r("–", {sz: 20, c: WD.zacht}), {after: 40});
