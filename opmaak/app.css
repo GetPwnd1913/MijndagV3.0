@@ -2150,6 +2150,22 @@
   .sterknop.mettekst.aan{border-color:#e3a51f;background:color-mix(in srgb,#e3a51f 14%,transparent)}
   .sterknop.mettekst.aan svg{color:#e3a51f}
   .histkeuze{margin-bottom:var(--ruimte-3)}
+  /* zoeken in Eerdere dagen */
+  .histzoek{margin:0 0 var(--ruimte-3)}
+  .zkveld{display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;min-height:48px;border-radius:var(--hoek-rond);background:var(--gk);border:1px solid var(--gr);color:var(--muted)}
+  .zkveld:focus-within{border-color:var(--accent)}
+  .zkveld input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs-lees);padding:10px 0;outline:none;-webkit-appearance:none;appearance:none}
+  .zkveld input::-webkit-search-cancel-button{display:none}
+  .zkwis{border:0;background:none;color:var(--muted);width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+  .zkwis[hidden]{display:none}
+  .zkaantal{margin:14px 4px 10px;color:var(--muted);font-size:var(--fs-tekst)}
+  .hist .zkdag{align-items:flex-start}
+  .hist .zkdag .t{text-transform:none}
+  .hist .zkdag .t::first-letter{text-transform:uppercase}
+  .zkstuk{margin-top:6px;color:var(--ink);font-size:var(--fs-tekst);line-height:1.45;overflow-wrap:anywhere}
+  .zkstuk b{color:var(--muted);font-weight:600}
+  .zkstuk mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+  .zkmeer{margin-top:6px;color:var(--muted);font-size:var(--fs-label)}
   /* Jouw reis: filmpje bij een mijlpaal (reis.js) */
   .reisfilm{position:fixed;inset:0;z-index:450;background:#05081a;opacity:0;transition:opacity .35s ease;touch-action:manipulation}
   .reisfilm.show{opacity:1}

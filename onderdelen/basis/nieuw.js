@@ -4,8 +4,12 @@
 // Verschijnt elke keer, tot je "Niet meer laten zien" aanvinkt: dan staat settings.nieuwGezien = NIEUW_VERSIE.
 // Bij een volgende update met nieuws: NIEUW_VERSIE en NIEUW_ITEMS aanpassen, dan komt het venster weer.
 // Op een nieuw toestel komt eerst de uitleg (uitleg.js); dan niet ook nog dit venster.
-const NIEUW_VERSIE = "2026-12-04-2";
+const NIEUW_VERSIE = "2026-12-04-3";
 const NIEUW_ITEMS = [
+  {icoon: "zoek", kleur: "var(--accent)", naar: "hist",
+   t: "Zoeken in je dagen", te: "Search your days",
+   u: "Bovenaan Eerdere dagen staat een zoekveld. Typ een woord, zoals “werk” of een naam, en je ziet meteen alle dagen waarop je dat schreef. Het woord is gekleurd. Tik op een dag om hem te openen.",
+   ue: "At the top of Earlier days there is a search box. Type a word, such as “work” or a name, and you immediately see every day you wrote it. The word is highlighted. Tap a day to open it."},
   {icoon: "book", kleur: "var(--accent)", naar: "today",
    t: "Je dagbeschouwing in een nieuw jasje", te: "Your daily reflection in a new look",
    u: "Het PDF- en Word-bestand van je dagbeschouwing zijn helemaal vernieuwd: een lucht die past bij het moment van invullen, je cijfer en dagen clean bovenaan, en alle vragen overzichtelijk onder elkaar.",

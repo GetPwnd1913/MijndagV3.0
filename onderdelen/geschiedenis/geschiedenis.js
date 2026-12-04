@@ -58,15 +58,19 @@ async function renderHistory(){
     const b = el("button", histAlleenSter === w ? "on" : null, t); b.type = "button"; b.setAttribute("aria-pressed", histAlleenSter === w ? "true" : "false");
     b.onclick = () => { histAlleenSter = w; renderHistory(); }; keuze.appendChild(b);
   });
-  if(typeof jaarKnoppen === "function"){ const jk = jaarKnoppen(); if(jk) v.appendChild(jk); }   // filmpje van je jaar (jaar-film.js)
-  v.appendChild(keuze);
+  // zoeken in alle dagen; zolang er gezocht wordt, staat de gewone lijst (rest) verborgen
+  const rest = el("div");
+  v.appendChild(histZoekBlok(list, rest));
+  v.appendChild(rest);
+  if(typeof jaarKnoppen === "function"){ const jk = jaarKnoppen(); if(jk) rest.appendChild(jk); }   // filmpje van je jaar (jaar-film.js)
+  rest.appendChild(keuze);
   const toon = histAlleenSter ? list.filter(e => e.ster) : list;
-  if(!toon.length){ const n = note(vt("Nog geen dagen met een ster. Tik op het sterretje bij een dag om hem te bewaren.", "No starred days yet. Tap the star next to a day to keep it.")); n.style.cssText = "margin:12px 4px;font-size:var(--fs-tekst)"; v.appendChild(n); }
+  if(!toon.length){ const n = note(vt("Nog geen dagen met een ster. Tik op het sterretje bij een dag om hem te bewaren.", "No starred days yet. Tap the star next to a day to keep it.")); n.style.cssText = "margin:12px 4px;font-size:var(--fs-tekst)"; rest.appendChild(n); }
   let histMaand = "";
   toon.forEach(e=>{
     // kopje per maand; in de regel zelf staat dan alleen de dag ("zondag 29")
     const mk = e.date.slice(0, 7);
-    if(mk !== histMaand){ histMaand = mk; v.appendChild(histMaandKaart(mk, toon)); }
+    if(mk !== histMaand){ histMaand = mk; rest.appendChild(histMaandKaart(mk, toon)); }
     const c=document.createElement("div"); c.className="card item";
     const first = ((e.answers&&e.answers.q1&&e.answers.q1.text)||"").trim();
     c.innerHTML='<div class="emo"></div><div style="flex:1;min-width:0"><div class="t"></div><div class="s"></div></div><div style="color:var(--muted);display:flex"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>';
@@ -82,8 +86,8 @@ async function renderHistory(){
       c.querySelector(".s").after(regel);
     }
     c.onclick = () => openSummary(e, true); toetsKlik(c);
-    c.insertBefore(sterKnop(e, false, () => { if(histAlleenSter) renderHistory(); else { const k = v.querySelector(".histkeuze button:last-child"); if(k) k.textContent = "★ " + vt("Met ster", "Starred") + " (" + list.filter(x => x.ster).length + ")"; } }), c.lastElementChild);
-    v.appendChild(c);
+    c.insertBefore(sterKnop(e, false, () => { if(histAlleenSter) renderHistory(); else { const k = rest.querySelector(".histkeuze button:last-child"); if(k) k.textContent = "★ " + vt("Met ster", "Starred") + " (" + list.filter(x => x.ster).length + ")"; } }), c.lastElementChild);
+    rest.appendChild(c);
   });
 }
 
@@ -107,4 +111,81 @@ function histMaandKaart(mk, dagen){
   }
   k.appendChild(balk);
   return k;
+}
+
+// ---------- zoeken in eerdere dagen ----------
+// Zoekt in alle tekst van een dag (antwoorden, andere vragen, ochtend). Hoofdletters en accenten tellen niet mee.
+let histZoek = "";
+const zoekNorm = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+// alle teksten van een dag met het label van de vraag erbij
+function zoekTeksten(e){
+  const uit = [];
+  const verzamel = (w, label) => {
+    if(typeof w === "string"){ if(w.trim()) uit.push([label, w]); }
+    else if(Array.isArray(w)) w.forEach(x => verzamel(x, label));
+    else if(w && typeof w === "object") Object.values(w).forEach(x => verzamel(x, label));
+  };
+  const lab = id => { const st = typeof DB_STIJL !== "undefined" && DB_STIJL[id]; return st ? vt(st.t[0], st.t[1]) : vt("Dagbeschouwing", "Daily reflection"); };
+  Object.entries(e.answers || {}).forEach(([id, a]) => verzamel(a, lab(id)));
+  Object.entries(e.extra || {}).forEach(([id, t]) => verzamel(t, lab(id)));
+  if(e.ochtend) verzamel(e.ochtend.voornemen, vt("Ochtend", "Morning"));
+  return uit;
+}
+// stukje tekst rond de vondst, met de vondst gemarkeerd
+function zoekStukje(tekst, q){
+  const t = tekst.replace(/\s+/g, " ");
+  let n = "", pos = [];
+  for(let i = 0; i < t.length; i++){ const c = zoekNorm(t[i]); for(let j = 0; j < c.length; j++){ n += c[j]; pos.push(i); } }
+  const i = n.indexOf(q); if(i < 0) return null;
+  const van = pos[i], tot = pos[i + q.length - 1] + 1;
+  const begin = Math.max(0, van - 40), eind = Math.min(t.length, tot + 60);
+  const d = el("div", "zkstuk");
+  d.appendChild(document.createTextNode((begin > 0 ? "…" : "") + t.slice(begin, van)));
+  d.appendChild(el("mark", null, t.slice(van, tot)));
+  d.appendChild(document.createTextNode(t.slice(tot, eind) + (eind < t.length ? "…" : "")));
+  return d;
+}
+function histZoekBlok(list, rest){
+  const blok = el("div", "histzoek");
+  const veld = el("div", "zkveld");
+  veld.innerHTML = '<svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  const inp = el("input"); inp.type = "search"; inp.value = histZoek; inp.autocomplete = "off"; inp.enterKeyHint = "search";
+  inp.placeholder = vt("Zoek in je dagen, bijv. werk", "Search your days, e.g. work");
+  inp.setAttribute("aria-label", vt("Zoek in je eerdere dagen", "Search your earlier days"));
+  const wis = el("button", "zkwis"); wis.type = "button"; wis.setAttribute("aria-label", vt("Zoekwoord wissen", "Clear search"));
+  wis.innerHTML = '<svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  veld.appendChild(inp); veld.appendChild(wis); blok.appendChild(veld);
+  const uitkomst = el("div", "zkuit"); uitkomst.setAttribute("aria-live", "polite"); blok.appendChild(uitkomst);
+  let timer = 0;
+  const toon = () => {
+    histZoek = inp.value; wis.hidden = !inp.value;
+    const q = zoekNorm(inp.value.trim()); uitkomst.innerHTML = "";
+    if(q.length < 2){ rest.hidden = false; return; }
+    rest.hidden = true;
+    let nDagen = 0; const kaarten = [];
+    list.forEach(e => {
+      const stukken = [];
+      zoekTeksten(e).forEach(([label, tekst]) => { const st = zoekStukje(tekst, q); if(st) stukken.push([label, st]); });
+      if(!stukken.length) return;
+      nDagen++;
+      const c = el("div", "card item zkdag");
+      const kop = el("div", "t", parseKey(e.date).toLocaleDateString(locale(), {weekday: "long", day: "numeric", month: "long", year: "numeric"}));
+      const emo = el("div", "emo", e.cijfer || "–");
+      { const n = +e.cijfer; emo.dataset.niveau = !n ? 0 : n <= 4 ? 1 : n <= 6 ? 2 : n <= 7 ? 3 : 4; }
+      const mid = el("div"); mid.style.cssText = "flex:1;min-width:0"; mid.appendChild(kop);
+      stukken.slice(0, 3).forEach(([label, st]) => { st.insertBefore(el("b", null, label + ": "), st.firstChild); mid.appendChild(st); });
+      if(stukken.length > 3) mid.appendChild(el("div", "zkmeer", vt("en nog " + (stukken.length - 3) + " keer", "and " + (stukken.length - 3) + " more")));
+      c.appendChild(emo); c.appendChild(mid);
+      c.onclick = () => openSummary(e, true); toetsKlik(c);
+      kaarten.push(c);
+    });
+    uitkomst.appendChild(el("div", "zkaantal", nDagen
+      ? vt(nDagen === 1 ? "1 dag gevonden" : nDagen + " dagen gevonden", nDagen === 1 ? "1 day found" : nDagen + " days found")
+      : vt("Niets gevonden. Probeer een ander woord.", "Nothing found. Try another word.")));
+    kaarten.forEach(k => uitkomst.appendChild(k));
+  };
+  inp.oninput = () => { clearTimeout(timer); timer = setTimeout(toon, 150); };
+  wis.onclick = () => { inp.value = ""; toon(); inp.focus(); };
+  toon();
+  return blok;
 }
