@@ -1,24 +1,14 @@
-Beelden in reis.mp4 (filmpje "Jouw reis"), gratis van Pexels (Pexels-licentie: vrij te gebruiken, naamsvermelding niet verplicht).
-Ingekort, achter elkaar gezet met overvloeiers en opnieuw gecomprimeerd.
-1. https://www.pexels.com/video/time-lapse-of-a-starry-night-sky-13384219/  Melkweg tussen de bomen
-2. https://www.pexels.com/video/star-gazing-on-a-clear-starry-night-5382333/  Sterren gaan over in de ochtend
-3. https://www.pexels.com/video/a-foggy-forest-in-the-morning-light-11514996/  Mist boven de hei
-4. https://www.pexels.com/video/driving-along-a-foggy-road-1405527/  Mistige bosweg
-5. https://www.pexels.com/video/driving-along-an-empty-road-4695859/  Groene bosweg
-6. https://www.pexels.com/video/car-driving-in-forest-12148762/  Bosweg van bovenaf
-7. https://www.pexels.com/video/drone-view-over-farm-fields-at-sunrise-13228549/  Velden bij zonsopkomst
-8. https://www.pexels.com/video/beautiful-sunrise-time-lapse-5379825/  Zon komt op boven de bergen
+Beelden in feest.mp4 (mijlpaalfilmpje "Jouw reis"), gratis van Pexels (Pexels-licentie: vrij te gebruiken, naamsvermelding niet verplicht).
+Ingekort, staand bijgesneden (1080x1920), achter elkaar gezet met overvloeiers en opnieuw gecomprimeerd.
+1. https://www.pexels.com/video/sunflower-field-5104863/  Zonnebloemen met de zon erachter (begin)
+2. https://www.pexels.com/video/camera-moving-through-a-sunflower-field-12872498/  Pad door de zonnebloemen, zon en wolken
+3. https://www.pexels.com/video/drone-footage-of-a-flower-field-3126728/  Geel veld onder een blauwe lucht
+4. https://www.pexels.com/video/colorful-hot-air-balloon-up-in-the-sky-8233979/  Luchtballon in de blauwe lucht
+5. https://www.pexels.com/video/happy-people-walking-on-grass-7551578/  Vrienden arm in arm in een zonnig park
+6. https://www.pexels.com/video/vibrant-hot-air-balloon-festival-at-sunrise-35023057/  Ballonnenfeest bij zonsopkomst
+7. https://www.pexels.com/video/vibrant-sunflower-field-at-sunset-33048627/  Zon boven de zonnebloemen (slot)
 
 Muziek in muziek.m4a: 'Ascension' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 (https://www.scottbuckley.com.au/library/ascension/ ; licentie: https://creativecommons.org/licenses/by/4.0/)
 Ingekort: 0:00–1:40 (met uitfaden) + 3:54–einde, en het volume gelijkgetrokken.
 Naamsvermelding verplicht: staat onderaan het eindbeeld van het filmpje (reis-film.js en reis3d.js, .reisbron).
-
-Seizoensfilms (zelfde nacht aan het begin: clips 1 en 2 hierboven), allemaal Pexels:
-reis-winter.mp4: 854884 (bosweg in de mist), 10852326 (besneeuwde bosweg), 9871284 (weg door besneeuwd bos van bovenaf),
-  11090650 (kronkelweg door bos van bovenaf), 6457474 (laan in de sneeuw), 11465965 (besneeuwd bos en bergen), 5723931 (zonsopkomst boven sneeuw)
-reis-herfst.mp4: 11514996 (mist boven de hei), 10358039 (herfstweg), 10775505 (gekleurde boomtoppen van bovenaf), 9939089 (geel bos),
-  5643935 (oranje bladerdak), 5644053 (zonnig bospad met bladeren), 5379825 (zon boven de bergen)
-reis-lente.mp4: 6602499 (groene velden van bovenaf), 2569168 (zon door jonge blaadjes), 4321856 (tulpen), 12614660 (rijen tulpen),
-  5271930 (koolzaad), 3126728 (geel veld), 5379825 (zon boven de bergen)
-Link per clip: https://www.pexels.com/video/<nummer>/

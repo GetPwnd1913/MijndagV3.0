@@ -1,29 +1,26 @@
 // © 2026 Roy van Dalem. Alle rechten voorbehouden.
-// ---------- "Jouw reis" met echte filmbeelden (film/reis*.mp4) ----------
-// Per seizoen een eigen film (gratis beelden van Pexels, zie film/BRONNEN.txt); het seizoen van de mijlpaaldatum kiest welke
-// (december–februari winter, maart–mei lente, juni–augustus zomer, september–november herfst). Elke film begint met dezelfde
-// nacht (melkweg tussen de bomen, sterren die overgaan in de ochtend), dan een tocht door het seizoen, en eindigt met een
-// zonsopkomst. Het persoonlijke deel ligt er als HTML overheen: je keytags die op je af vliegen, teksten per stuk van de reis
-// (reisSegmentTeksten) en aan het eind de nieuwe keytag met de titel. Muziek: reisMuziek (reis.js); de video heeft geen geluid.
+// ---------- "Jouw reis" met echte filmbeelden (film/feest.mp4) ----------
+// Eén zonnig feestfilmpje voor elke mijlpaal (staand beeld, 1080×1920, gratis beelden van Pexels, zie film/BRONNEN.txt):
+// zonnebloemen in de zon, geel veld, luchtballon in de blauwe lucht, vrienden arm in arm in het park, ballonnenfeest,
+// en als slot de zon boven de zonnebloemen. Het persoonlijke deel ligt er als HTML overheen: je keytags die op je af vliegen
+// (met vonken en confetti), teksten per stuk van de reis (reisSegmentTeksten) en aan het eind de nieuwe keytag met de titel
+// en een confettiregen. Muziek: reisMuziek (reis.js); de video heeft geen geluid.
 // Het bestand wordt in zijn geheel opgehaald (blob), zodat spoelen ook op de iPhone en offline (cache van sw.js) werkt.
-// Alleen de film van het seizoen dat je nodig hebt wordt gedownload.
 // Lukt laden of afspelen niet, dan gooit filmSpelen een fout en neemt reisStart de 3D-versie (reis3d.js).
 // Testhaakje: window.__reisFilm = {zetTijd(sec), door(), duur(), vakken(), seizoen}.
 const REIS_FILM_MAP = "film/";   // bouw-los-bestand.py vervangt dit door het CDN
-// introTot: einde van de intro; eindVan: begin van de zonsopkomst aan het eind; lengte: hele film (s)
+// introTot: einde van de intro; eindVan: begin van het slot (zon boven de zonnebloemen); lengte: hele film (s)
 const REIS_FILMS = {
-  zomer:  {bestand: "reis.mp4",        introTot: 3.4, eindVan: 45.6, lengte: 55.6},   // mist, bosweg, velden, zon boven de bergen
-  winter: {bestand: "reis-winter.mp4", introTot: 3.4, eindVan: 52.4, lengte: 62.4},   // besneeuwde boswegen, zonsopkomst boven sneeuw
-  lente:  {bestand: "reis-lente.mp4",  introTot: 3.4, eindVan: 52.4, lengte: 62.4},   // jong groen, tulpen, koolzaad
-  herfst: {bestand: "reis-herfst.mp4", introTot: 3.4, eindVan: 52.4, lengte: 62.4}    // gekleurde bossen, gouden licht
+  feest: {bestand: "feest.mp4", introTot: 3.4, eindVan: 40.0, lengte: 49.7, confetti: true}
 };
+// seizoen van de mijlpaaldatum: alleen nog voor het testhaakje (alle mijlpalen krijgen hetzelfde feestfilmpje)
 function reisFilmSeizoen(key){ const m = +String(key).slice(5, 7); return m === 12 || m <= 2 ? "winter" : m <= 5 ? "lente" : m <= 8 ? "zomer" : "herfst"; }
 const reisFilmBlobs = {};   // eenmaal geladen blijft een film in het geheugen (opnieuw openen gaat meteen)
 // in twee stappen: eerst of het bestand er is (snel, vóór er een scherm verschijnt), daarna de hele film
 async function reisFilmOphalen(rf){
   if(reisFilmBlobs[rf.bestand]) return {klaar: () => Promise.resolve(reisFilmBlobs[rf.bestand])};
   const ctrl = window.AbortController ? new AbortController() : null;
-  const tm = setTimeout(() => { if(ctrl) ctrl.abort(); }, 25000);
+  const tm = setTimeout(() => { if(ctrl) ctrl.abort(); }, 45000);   // ruim: de film is 16 MB
   let r;
   try{ r = await fetch(REIS_FILM_MAP + rf.bestand, ctrl ? {signal: ctrl.signal} : {}); }catch(e){ clearTimeout(tm); throw e; }
   if(!r.ok){ clearTimeout(tm); throw new Error("film " + r.status); }
@@ -41,7 +38,7 @@ async function openReisFilm(key, muziek){
   const s = mpSoort(since, key); if(!s) return;
   const seizoen = reisFilmSeizoen(key);
   return filmSpelen({
-    rf: REIS_FILMS[seizoen], haak: {seizoen},
+    rf: REIS_FILMS.feest, haak: {seizoen},
     aria: vt("Jouw reis naar ", "Your journey to ") + mpTitel(s).replace(/!$/, ""),
     introT: vt("Jouw reis", "Your journey"), introD: shortDate(since) + "  →  " + shortDate(key),
     titelT: mpTitel(s), titelDatum: vt("Behaald op ", "Achieved on ") + shortDate(key) + vt(" · één dag tegelijk", " · one day at a time"),
@@ -156,7 +153,13 @@ async function filmSpelen(o, muziek){
   const vmaat = () => { const d = Math.min(2, window.devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; vonkCv.width = VW * d; vonkCv.height = VH * d; vctx.setTransform(d, 0, 0, d, 0, 0); };
   vmaat(); window.addEventListener("resize", vmaat); opruim = () => window.removeEventListener("resize", vmaat);
   const flits = el("div", "rvflits"); laag.appendChild(flits);
-  const vonken = [];
+  const vonken = [], confetti = [];
+  // confetti (alleen bij het feestfilmpje): rechthoekjes en rondjes die draaiend naar beneden dwarrelen
+  const CONF_KL = [[255, 214, 92], [255, 122, 140], [94, 200, 255], [130, 224, 150], [196, 140, 255], [255, 166, 77]];
+  const strooi = (n, x, y, w, extraKl) => { for(let k = 0; k < n; k++){ const kl = extraKl && Math.random() < .4 ? extraKl : CONF_KL[(Math.random() * CONF_KL.length) | 0];
+    confetti.push({x: x + (Math.random() - .5) * w, y: y + (w > 200 ? -Math.random() * 120 : 0), vx: (Math.random() - .5) * (w > 200 ? 60 : 520), vy: w > 200 ? 60 + Math.random() * 120 : -200 - Math.random() * 380,
+      hk: Math.random() * 6.283, dr: (Math.random() - .5) * 12, fl: Math.random() * 6.283, b: 5 + Math.random() * 6, rond: Math.random() < .25, kl, l: 1}); } };
+  let regenTot = 0, regenGeknald = false;
   const vliegers = ob.vliegers.map((vl, i, alle) => {
     const tg = vl.tg, kant = i % 2 ? 1 : -1, kl = ktFeestKleuren(tg.c || "#2f6f62")[0];
     const v = el("div", "rvvlieg"); v.style.setProperty("--kl", "rgb(" + kl.join(",") + ")");
@@ -211,7 +214,8 @@ async function filmSpelen(o, muziek){
         v.v.style.transform = "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px) translate(-50%,-50%) rotate(" + (v.kant * 18 * u * u + Math.sin(t * 2.4) * 3).toFixed(1) + "deg)";
         v.v.style.filter = sc > 1.9 ? "blur(" + ((sc - 1.9) * 2).toFixed(1) + "px)" : "none";   // alleen vlak langs je heen: bewegingsonscherpte
         if(!v.geknald && z < 1.6){ v.geknald = true; if(stil == null){ for(let k = 0; k < 90; k++){ const hk = Math.random() * 6.283, sn = 120 + Math.random() * 520;
-          vonken.push({x: sx, y: sy, vx: Math.cos(hk) * sn + v.kant * 260, vy: Math.sin(hk) * sn - 80, l: 1, r: 1 + Math.random() * 2.6, kl: Math.random() < .5 ? v.kl : [255, 222, 160]}); } } }
+          vonken.push({x: sx, y: sy, vx: Math.cos(hk) * sn + v.kant * 260, vy: Math.sin(hk) * sn - 80, l: 1, r: 1 + Math.random() * 2.6, kl: Math.random() < .5 ? v.kl : [255, 222, 160]}); }
+          if(RF.confetti) strooi(45, sx, sy, 40, v.kl); } }
       }
       flitsA = Math.max(flitsA, sm(-.35, 0, t - v.langs) * (1 - sm(0, .9, t - v.langs)) * .38);
       const un = t - v.langs - .15;
@@ -235,6 +239,18 @@ async function filmSpelen(o, muziek){
         vctx.beginPath(); vctx.arc(p.x, p.y, p.r * (.5 + p.l), 0, 6.283); vctx.fill(); }
       vctx.globalCompositeOperation = "source-over";
     }
+    // confetti: aan het eind een flinke regen over het hele scherm, daarna nog een paar seconden zacht na
+    if(RF.confetti){
+      if(eindT > .4 && !regenGeknald && stil == null){ regenGeknald = true; regenTot = t + 5; strooi(160, VW / 2, -10, VW * 1.1); }
+      if(t < regenTot && stil == null && Math.random() < .5) strooi(2, VW / 2, -10, VW * 1.1);
+      for(let k = confetti.length - 1; k >= 0; k--){ const c = confetti[k];
+        c.vy += 340 * dtv; c.vx *= Math.pow(.96, dtv * 60); c.vy = Math.min(c.vy, 150 + c.b * 6); c.x += (c.vx + Math.sin(c.fl) * 40) * dtv; c.y += c.vy * dtv; c.hk += c.dr * dtv; c.fl += 3 * dtv;
+        if(c.y > VH + 30){ confetti.splice(k, 1); continue; }
+        vctx.save(); vctx.translate(c.x, c.y); vctx.rotate(c.hk); vctx.scale(1, Math.abs(Math.cos(c.fl)) * .8 + .2);
+        vctx.fillStyle = "rgb(" + c.kl.join(",") + ")";
+        if(c.rond){ vctx.beginPath(); vctx.arc(0, 0, c.b * .45, 0, 6.283); vctx.fill(); } else vctx.fillRect(-c.b / 2, -c.b * .3, c.b, c.b * .6);
+        vctx.restore(); }
+    }
     // teksten: het blok komt zacht in beeld, woorden één voor één (van vaag naar scherp), getallen tellen op
     tekstVakken.forEach(tx => {
       const u = t - tx.van;
@@ -257,7 +273,7 @@ async function filmSpelen(o, muziek){
     if(!klaarGezet && eindT > 4){ klaarGezet = true; knoppen.classList.add("toon"); if(muziek && muziek.echt) bron.classList.add("toon"); hint.classList.add("weg"); dicht.focus({preventScroll: true}); }
     requestAnimationFrame(frame);
   };
-  opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; muziekEind = false; klaarGezet = false; vid.currentTime = 0; vliegers.forEach(v => v.geknald = false); vonken.length = 0; if(muziek) muziek.start(); knoppen.classList.remove("toon"); bron.classList.remove("toon"); hint.classList.remove("weg"); };
+  opnieuw.onclick = () => { t0 = performance.now(); sprong = 0; stil = null; muziekEind = false; klaarGezet = false; vid.currentTime = 0; vliegers.forEach(v => v.geknald = false); vonken.length = 0; confetti.length = 0; regenGeknald = false; regenTot = 0; if(muziek) muziek.start(); knoppen.classList.remove("toon"); bron.classList.remove("toon"); hint.classList.remove("weg"); };
   const naarEind = () => { const nuT = (performance.now() - t0) / 1000 + sprong; if(nuT < T_EIND) sprong += T_EIND - nuT; };
   vid.addEventListener("click", naarEind); sluier.addEventListener("click", naarEind);
   window.__reisFilm = Object.assign({zetTijd: sec => { stil = sec; }, door: () => { stil = null; }, duur: () => T_EIND + 6, vakken: () => tekstVakken.map(v => [+v.van.toFixed(1), +v.lang.toFixed(1), v.n.textContent])}, o.haak || {});
