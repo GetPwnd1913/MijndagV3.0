@@ -482,13 +482,14 @@ function addDaysKey(k, n){ const d = parseKey(k); d.setDate(d.getDate() + n); re
 function milestones(since){
   const list = isEn() ? [
     [1,"24 hours (1 day)","24 hours"],[30,"30 days (1 month)","30 days"],[60,"60 days (2 months)","60 days"],
-    [90,"90 days (3 months)","90 days"],[120,"120 days (4 months)","120 days"],[150,"150 days (5 months)","150 days"],
-    [180,"180 days (6 months)","180 days"],[270,"270 days (9 months)","270 days"]
+    [90,"90 days (3 months)","90 days"]
   ].map(([n,l,sh]) => ({label: l, short: sh, key: addDaysKey(since, n)})) : [
     [1,"24 uur (1 dag)","24 uur"],[30,"30 dagen (1 maand)","30 dagen"],[60,"60 dagen (2 maanden)","60 dagen"],
-    [90,"90 dagen (3 maanden)","90 dagen"],[120,"120 dagen (4 maanden)","120 dagen"],[150,"150 dagen (5 maanden)","150 dagen"],
-    [180,"180 dagen (6 maanden)","180 dagen"],[270,"270 dagen (9 maanden)","270 dagen"]
+    [90,"90 dagen (3 maanden)","90 dagen"]
   ].map(([n,l,sh]) => ({label: l, short: sh, key: addDaysKey(since, n)}));
+  // na 90 dagen telt het in maanden vanaf de cleandatum
+  [[4,"4 maanden","4 months"],[5,"5 maanden","5 months"],[6,"6 maanden (een half jaar)","6 months (half a year)"],[9,"9 maanden","9 months"]]
+    .forEach(([m,nl,en]) => list.push({label: vt(nl, en), short: vt(m + " maanden", m + " months"), key: addMonthsKey(since, m)}));
   list.push({label: vt("18 maanden (1,5 jaar)", "18 months (1.5 years)"), short: vt("18 maanden", "18 months"), key: addMonthsKey(since, 18)});
   for(let y=1; y<=60; y++){ const l = y===1 ? vt("1 jaar", "1 year") : y + vt(" jaar", " years"); list.push({label: l, short: l, key: addMonthsKey(since, 12*y)}); }
   return list.sort((a,b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);

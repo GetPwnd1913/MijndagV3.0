@@ -96,14 +96,14 @@ async function dkTeken(key, opt){
     ctx.font = "700 " + (bs * sc).toFixed(0) + "px Figtree, Arial, sans-serif"; ctx.fillText(tag.big, ox + 30 * sc, oy + (tag.small ? 70 : 72) * sc);
     if(tag.small){ ctx.font = "600 " + (9 * sc).toFixed(0) + "px Figtree, Arial, sans-serif"; ctx.fillText(tag.small, ox + 30 * sc, oy + 84 * sc); }
   } else {
-    // mijlpaal zonder keytag (24 uur, 120 of 150 dagen): gouden penning
+    // mijlpaal zonder keytag (24 uur, 4 of 5 maanden): gouden penning
     const pg = ctx.createRadialGradient(-60, -60, 20, 0, 0, 230); pg.addColorStop(0, "#fff1c2"); pg.addColorStop(.5, "#f2c04d"); pg.addColorStop(1, "#b07a1c");
     ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24;
     ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, 210, 0, Math.PI * 2); ctx.fill(); ctx.shadowColor = "transparent";
     ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(0, 0, 180, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#6b4a10"; ctx.textAlign = "center"; ctx.font = "600 150px Fraunces, Georgia, serif";
-    ctx.fillText(s && s.t === "d1" ? "24" : s ? s.t.slice(1) : "", 0, 40);
-    ctx.font = "700 44px Figtree, Arial, sans-serif"; ctx.fillText(s && s.t === "d1" ? vt("uur", "hours") : vt("dagen", "days"), 0, 105);
+    ctx.fillText(s && s.t === "d1" ? "24" : s && s.maanden ? String(s.maanden) : s ? s.t.slice(1) : "", 0, 40);
+    ctx.font = "700 44px Figtree, Arial, sans-serif"; ctx.fillText(s && s.t === "d1" ? vt("uur", "hours") : s && s.maanden ? vt("maanden", "months") : vt("dagen", "days"), 0, 105);
   }
   ctx.restore();
   // 7. fonkelingen rond de keytag

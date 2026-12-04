@@ -7,7 +7,8 @@
 // welk soort mijlpaal is deze datum? (zelfde mijlpalen als milestones() in weergave.js)
 function mpSoort(since, key){
   if(key === since) return {t: "welkom"};
-  for(const n of [1, 30, 60, 90, 120, 150, 180, 270]) if(addDaysKey(since, n) === key) return {t: "d" + n};
+  for(const n of [1, 30, 60, 90]) if(addDaysKey(since, n) === key) return {t: "d" + n};
+  for(const [m, t] of [[4, "d120"], [5, "d150"], [6, "d180"], [9, "d270"]]) if(addMonthsKey(since, m) === key) return {t, maanden: m};   // na 90 dagen in maanden
   if(addMonthsKey(since, 18) === key) return {t: "m18"};
   for(let y = 1; y <= 60; y++) if(addMonthsKey(since, 12 * y) === key) return y === 1 ? {t: "j1"} : {t: "jn", jaren: y};
   return null;
@@ -15,6 +16,7 @@ function mpSoort(since, key){
 function mpTitel(s){
   if(s.t === "welkom") return vt("Welkom!", "Welcome!");
   if(s.t === "d1") return vt("24 uur clean!", "24 hours clean!");
+  if(s.maanden) return s.maanden + vt(" maanden clean!", " months clean!");
   if(s.t[0] === "d") return s.t.slice(1) + vt(" dagen clean!", " days clean!");
   if(s.t === "m18") return vt("18 maanden clean!", "18 months clean!");
   if(s.t === "j1") return vt("1 jaar clean!", "1 year clean!");
@@ -51,7 +53,7 @@ function mpBericht(s){
   const b = B[s.t] || B.d30;
   return vt(b[0], b[1]);
 }
-// de keytag bij deze mijlpaal (24 uur, 120 en 150 dagen hebben er geen)
+// de keytag bij deze mijlpaal (24 uur, 4 en 5 maanden hebben er geen)
 function mpKeytag(since, key, s){
   if(s.t === "jn") return keytagList(since).filter(t => t.years !== undefined).map(t => Object.assign({}, t, {big: String(s.jaren), label: s.jaren + vt(" jaar", " years")}))[0];
   return keytagList(since).find(t => t.key === key && t.years === undefined) || null;
