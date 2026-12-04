@@ -4,8 +4,12 @@
 // Verschijnt elke keer, tot je "Niet meer laten zien" aanvinkt: dan staat settings.nieuwGezien = NIEUW_VERSIE.
 // Bij een volgende update met nieuws: NIEUW_VERSIE en NIEUW_ITEMS aanpassen, dan komt het venster weer.
 // Op een nieuw toestel komt eerst de uitleg (uitleg.js); dan niet ook nog dit venster.
-const NIEUW_VERSIE = "2026-11-28-2";
+const NIEUW_VERSIE = "2026-12-04";
 const NIEUW_ITEMS = [
+  {icoon: "heart", kleur: "var(--accent)", naar: "today",
+   t: "Service bijhouden", te: "Keep track of service",
+   u: "Tik bij vraag 4 op “service gedaan” en kies je servicetaak, zoals koffie persoon, greeter of voorzitter. In je weekterugblik zie je hoe vaak je service deed.",
+   ue: "Tap “did service” under question 4 and choose your service task, such as coffee person, greeter or chairperson. In your week in review you can see how often you did service."},
   {icoon: "pin", kleur: "var(--accent)", naar: "meetings",
    t: "Meetings bij jou in de buurt", te: "Meetings near you",
    u: "Vul je plaats of adres in bij Meetings. Dan zie je alle meetings van NA, AA en CA binnen 30 km, met de afstand erbij.",

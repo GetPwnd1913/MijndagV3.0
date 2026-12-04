@@ -167,11 +167,23 @@ function toggleRowItem(ta, q, row, item, refresh){
   scheduleSave(); markCard(q); refresh();
   if(ta._update) ta._update();
 }
-function buildSub(q, ta, row, refresh, subs){
-  const si = row.sub.item;
+// keuzes onder een aangetikt knopje: "een meeting bezocht" > welke plaats, "service gedaan" > wat voor service.
+// cfg.keuzes() geeft [nl, en] (plaatsen: [p, p]); cfg.eigen(p) bewaart een zelf getypte keuze.
+const subMeeting = row => ({item: row.sub.item, label: row.sub.label, labelEn: row.sub.labelEn,
+  keuzes: () => (settings.meetingPlaces || []).map(p => [p, p]),
+  ph: heeft => heeft ? vt("Andere plaats toevoegen…", "Add another place…") : vt("Typ een plaats, bijv. Utrecht of online…", "Type a place, e.g. Utrecht or online…"),
+  eigen: p => { if(!(settings.meetingPlaces || []).includes(p)) settings.meetingPlaces = (settings.meetingPlaces || []).concat([p]); }});
+const subDienst = row => ({item: row.dienst.item, label: row.dienst.label, labelEn: row.dienst.labelEn,
+  keuzes: () => DIENST_SOORTEN.concat((settings.dienstEigen || []).map(p => [p, p])),
+  ph: () => vt("Iets anders, bijv. stoelen gezet…", "Something else, e.g. put out chairs…"),
+  eigen: p => { if(!DIENST_SOORTEN.some(d => d.indexOf(p) >= 0) && !(settings.dienstEigen || []).includes(p)) settings.dienstEigen = (settings.dienstEigen || []).concat([p]); }});
+function buildSub(q, ta, row, refresh, subs, cfg){
+  cfg = cfg || subMeeting(row);
+  const si = cfg.item;
   const sb = document.createElement("div");
   sb.style.cssText = "margin:10px 0 0 10px;padding-left:10px;border-left:3px solid var(--accent)";
   const getPlaces = line => { const i = line.indexOf(": "); return i < 0 ? [] : line.slice(i+2).replace(/\.$/,"").split(/,\s*/).filter(Boolean); };
+  const huidig = () => { const ls = ta.value.split("\n"); return getPlaces(ls[findItemLineOf(ls, si)] || ""); };
   const setLine = places => {
     const lines = ta.value ? ta.value.split("\n") : [];
     const k = findItemLineOf(lines, si);
@@ -188,28 +200,32 @@ function buildSub(q, ta, row, refresh, subs){
     if(k < 0) return;
     const chosen = getPlaces(lines[k]);
     sb.innerHTML = "";
-    const l = document.createElement("div"); l.className = "label"; l.style.marginTop = "0"; l.textContent = vt(row.sub.label, row.sub.labelEn); sb.appendChild(l);
+    const l = document.createElement("div"); l.className = "label"; l.style.marginTop = "0"; l.textContent = vt(cfg.label, cfg.labelEn); sb.appendChild(l);
     const wrapEl = document.createElement("div"); wrapEl.className = "chips";
-    const places = (settings.meetingPlaces||[]);
-    places.forEach(p => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (chosen.indexOf(p) >= 0 ? " on" : ""); b.textContent = p;
-      b.onclick = () => { const cur = getPlaces((ta.value.split("\n"))[findItemLineOf(ta.value.split("\n"), si)] || ""); setLine(cur.indexOf(p) >= 0 ? cur.filter(x => x !== p) : cur.concat([p])); };
+    const keuzes = cfg.keuzes();
+    // gekozen in deze dag maar niet (meer) in de lijst: toch tonen, zodat je het kunt uitzetten
+    chosen.forEach(c => { if(!keuzes.some(kz => kz.indexOf(c) >= 0)) keuzes.push([c, c]); });
+    keuzes.forEach(kz => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (chosen.some(c => kz.indexOf(c) >= 0) ? " on" : ""); b.textContent = vt(kz[0], kz[1]);
+      b.onclick = () => { const cur = huidig(); setLine(cur.some(c => kz.indexOf(c) >= 0) ? cur.filter(c => kz.indexOf(c) < 0) : cur.concat([vt(kz[0], kz[1])])); };
       wrapEl.appendChild(b);
     });
     sb.appendChild(wrapEl);
     const add = document.createElement("div"); add.style.cssText = "display:flex;gap:6px;margin-top:8px";
-    const inp = document.createElement("input"); inp.placeholder = places.length ? vt("Andere plaats toevoegen…", "Add another place…") : vt("Typ een plaats, bijv. Utrecht of online…", "Type a place, e.g. Utrecht or online…");
+    const inp = document.createElement("input"); inp.placeholder = cfg.ph(keuzes.length > 0);
     inp.style.cssText = "flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:calc(16px*var(--ts));background:var(--card);color:var(--ink)";
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "ghost"; btn.textContent = vt("Toevoegen", "Add"); btn.style.padding = "8px 12px"; btn.style.flex = "none";
     const doAdd = async () => {
       const p = inp.value.trim().replace(/[,:]/g, " ").replace(/\s+/g, " ");
       if(!p) return;
-      if(!(settings.meetingPlaces||[]).includes(p)){
-        settings.meetingPlaces = (settings.meetingPlaces||[]).concat([p]); settings.updated = Date.now();
+      const voor = JSON.stringify(settings);
+      cfg.eigen(p);
+      if(JSON.stringify(settings) !== voor){
+        settings.updated = Date.now();
         local.set("settings", settings);
         if(setDoc){ try{ await setDoc.set(Object.assign({}, settings)); }catch(e){} }
       }
-      const cur = getPlaces((ta.value.split("\n"))[findItemLineOf(ta.value.split("\n"), si)] || "");
+      const cur = huidig();
       setLine(cur.includes(p) ? cur : cur.concat([p]));
     };
     btn.onclick = doAdd;
@@ -292,6 +308,7 @@ function buildRows(q, ta){
     box.appendChild(wrapEl);
     box.appendChild(addBox);
     if(row.sub) box.appendChild(buildSub(q, ta, row, refresh, subs));
+    if(row.dienst) box.appendChild(buildSub(q, ta, row, refresh, subs, subDienst(row)));
   });
   lees = typeof leesMee === "function" ? leesMee(q, ta) : null;
   if(lees){ lees.__refresh = refresh; box.insertBefore(lees, box.firstChild); }

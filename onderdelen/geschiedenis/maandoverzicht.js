@@ -71,6 +71,18 @@ function meetingPlacesOf(e){
   const i = line.indexOf(": ");
   return i < 0 ? [] : line.slice(i + 2).replace(/\.$/, "").split(/,\s*/).map(x => x.trim()).filter(Boolean);
 }
+// service van die dag (vraag 4, "service gedaan: koffie gezet, …"): null = geen service, anders de soorten (vaste soorten als Nederlandse sleutel)
+function dienstVan(e){
+  const a = e && e.answers && e.answers.q4;
+  if(!a || !a.text) return null;
+  const line = a.text.split("\n").find(l => /^- (service gedaan|did service)/i.test(l.trim()));
+  if(!line) return null;
+  const i = line.indexOf(": ");
+  return i < 0 ? [] : line.slice(i + 2).replace(/\.$/, "").split(/,\s*/).map(x => x.trim()).filter(Boolean)
+    .map(x => { const d = DIENST_SOORTEN.find(s => s[0].toLowerCase() === x.toLowerCase() || s[1].toLowerCase() === x.toLowerCase()); return d ? d[0] : x; });
+}
+// tekst van een soort service in de gekozen taal
+const dienstTekst = x => { const d = DIENST_SOORTEN.find(s => s[0] === x); return d ? vt(d[0], d[1]) : x; };
 function renderMonth(){
   const [y, m] = mKey.split("-").map(Number);
   $("mLabel").textContent = new Date(y, m-1, 1).toLocaleDateString(locale(), {month:"long", year:"numeric"});

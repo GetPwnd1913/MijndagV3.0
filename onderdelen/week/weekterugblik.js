@@ -140,6 +140,19 @@ async function renderReview(){
   c3.appendChild(t3);
   box.appendChild(c3);
 
+  // service: op hoeveel dagen, en wat je deed
+  const dienstDagen = days.map(dienstVan).filter(x => x !== null);
+  if(dienstDagen.length){
+    const c = el("div", "card");
+    const kop = el("div", "qtitle withic"); kop.appendChild(icon("heart", 20)); kop.appendChild(document.createTextNode(vt("Service", "Service"))); c.appendChild(kop);
+    const n = dienstDagen.length;
+    const t = note(vt("Je deed op " + n + (n === 1 ? " dag" : " dagen") + " service. Zo geef je door wat jij hebt gekregen.", "You did service on " + n + (n === 1 ? " day" : " days") + ". That's how you pass on what you were given."));
+    t.style.cssText = "margin-top:6px;font-size:calc(16px*var(--ts));color:var(--ink)"; c.appendChild(t);
+    const soorten = tally(dienstDagen);
+    if(soorten.length) c.appendChild(rvList(soorten.slice(0, 5).map(pr => dienstTekst(pr[0]) + (pr[1] > 1 ? " (" + pr[1] + "×)" : ""))));
+    box.appendChild(c);
+  }
+
   // weekdoel
   const wd = weekData(wk);
   if(wd.goals.length){

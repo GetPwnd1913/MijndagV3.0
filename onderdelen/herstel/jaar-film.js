@@ -41,6 +41,7 @@ async function jaarGegevens(jaar){
   const map = await allDays(), J = String(jaar);
   const dagen = Object.values(map).filter(e => e && e.date && e.date.slice(0, 4) === J && hasContent(e)).sort((a, b) => a.date < b.date ? -1 : 1);
   const meetings = dagen.reduce((n, e) => { const pl = meetingPlacesOf(e); return n + (pl === null ? 0 : pl.length || 1); }, 0);
+  const dienst = dagen.filter(e => dienstVan(e) !== null).length;   // dagen met service
   let reeks = 0, nu = 0, vorige = null;
   dagen.forEach(e => { nu = vorige && addDaysKey(vorige, 1) === e.date ? nu + 1 : 1; reeks = Math.max(reeks, nu); vorige = e.date; });
   // loslaten: korte woorden uit de zware dagen (triggers en gevoelens die het vaakst terugkwamen)
@@ -59,7 +60,7 @@ async function jaarGegevens(jaar){
   JF_MEE_ALGEMEEN.forEach(p => { if(mee.length < 3) mee.push({tekst: vt(p[0], p[1])}); });
   const tags = jaarKeytags(J);
   const kleuren = tags.map(t => ktFeestKleuren(t.c || "#2f6f62")[0]);
-  return {jaar: J, dagen: dagen.length, datums: dagen.map(e => e.date), meetings, reeks, tags, los, mee, kleuren};
+  return {jaar: J, dagen: dagen.length, datums: dagen.map(e => e.date), meetings, dienst, reeks, tags, los, mee, kleuren};
 }
 
 // ---- zelfgemaakte filmmuziek (Web Audio, geen bestanden): een eigen thema in D, strijkers, koor, drums en een groot slot ----
@@ -343,7 +344,9 @@ async function openJaarFilm(jaar){
   teller.appendChild(tGetal); teller.appendChild(tTekst); tekst.appendChild(teller);
   if(!N) blok(T.licht + .5, T.feiten - .4, "onder", n => n.appendChild(zin("jfzin", vt("Elke dag dat je stilstaat bij jezelf, gaat er hier een lichtje aan.", "Every day you pause to reflect, a light comes on here."))));
   const feiten = [];
-  if(geg.meetings) feiten.push([geg.meetings, geg.meetings === 1 ? vt("meeting bezocht", "meeting attended") : vt("meetings bezocht", "meetings attended"), ""]);
+  const dienstZin = geg.dienst ? (geg.dienst === 1 ? vt("en 1 dag service gedaan", "and 1 day of service") : vt("en " + geg.dienst + " dagen service gedaan", "and " + geg.dienst + " days of service")) : "";
+  if(geg.meetings) feiten.push([geg.meetings, geg.meetings === 1 ? vt("meeting bezocht", "meeting attended") : vt("meetings bezocht", "meetings attended"), dienstZin]);
+  else if(geg.dienst) feiten.push([geg.dienst, geg.dienst === 1 ? vt("dag service gedaan", "day of service") : vt("dagen service gedaan", "days of service"), vt("zo geef je het door", "that's how you pass it on")]);
   if(geg.tags.length) feiten.push([geg.tags.length, geg.tags.length === 1 ? vt("mijlpaal gehaald", "milestone reached") : vt("mijlpalen gehaald", "milestones reached"), geg.tags.map(t => t.label).join("  ·  ")]);
   if(geg.reeks >= 2) feiten.push([geg.reeks, vt("dagen achter elkaar", "days in a row"), vt("je langste reeks", "your longest streak")]);
   if(!feiten.length) feiten.push([null, vt("Eén dag tegelijk.", "One day at a time."), vt("Zo begint elk mooi jaar.", "That's how every good year begins.")]);
