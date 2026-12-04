@@ -12,3 +12,7 @@ Muziek in muziek.m4a: 'Ascension' by Scott Buckley - released under CC-BY 4.0. w
 (https://www.scottbuckley.com.au/library/ascension/ ; licentie: https://creativecommons.org/licenses/by/4.0/)
 Ingekort: 0:00–1:40 (met uitfaden) + 3:54–einde, en het volume gelijkgetrokken.
 Naamsvermelding verplicht: staat onderaan het eindbeeld van het filmpje (reis-film.js en reis3d.js, .reisbron).
+
+Filmpje "Zo werkt Mijn dag" (uitleg-nl.mp4, uitleg-en.mp4, met .jpg als voorplaatje): eigen werk, gemaakt met HyperFrames (bron in filmpje/).
+Muziek daarin: 'The Hope' van Tad, CC0 1.0 (publiek domein), https://opengameart.org/content/the-hope
+Geluidjes (tik, fonkeling, belletje, woesj): meegeleverd bij HyperFrames.

@@ -4,8 +4,12 @@
 // Verschijnt elke keer, tot je "Niet meer laten zien" aanvinkt: dan staat settings.nieuwGezien = NIEUW_VERSIE.
 // Bij een volgende update met nieuws: NIEUW_VERSIE en NIEUW_ITEMS aanpassen, dan komt het venster weer.
 // Op een nieuw toestel komt eerst de uitleg (uitleg.js); dan niet ook nog dit venster.
-const NIEUW_VERSIE = "2026-12-04-3";
+const NIEUW_VERSIE = "2026-12-04-4";
 const NIEUW_ITEMS = [
+  {icoon: "film", kleur: "var(--accent)", naar: "uitlegfilm",
+   t: "Filmpje: zo werkt Mijn dag", te: "Video: how My day works",
+   u: "In anderhalve minuut zie je hoe de app werkt, van instellen tot je dag afronden. Terugkijken kan altijd via het menu › Over de app.",
+   ue: "In one and a half minutes you see how the app works, from setting up to finishing your day. You can watch it again any time via the menu › About the app."},
   {icoon: "zoek", kleur: "var(--accent)", naar: "hist",
    t: "Zoeken in je dagen", te: "Search your days",
    u: "Bovenaan Eerdere dagen staat een zoekveld. Typ een woord, zoals “werk” of een naam, en je ziet meteen alle dagen waarop je dat schreef. Het woord is gekleurd. Tik op een dag om hem te openen.",
@@ -61,6 +65,7 @@ function openNieuw(){
     if(vink.checked) nieuwNietMeer();
     back.classList.remove("show"); document.removeEventListener("keydown", onKey);
     setTimeout(() => back.remove(), 200); nieuwOpen = null;
+    if(naar === "uitlegfilm"){ if(typeof openUitlegFilm === "function") openUitlegFilm(true); return; }   // uitlegfilm.js
     if(naar === "talk-punten"){ talkTab = "punten"; naar = "talk"; } else if(naar === "talk") talkTab = "doel";
     if(naar) showView(naar);
     else if(terugFocus && terugFocus.focus) try{ terugFocus.focus({preventScroll: true}); }catch(e){}
@@ -110,7 +115,7 @@ function nieuwToonWanneerVrij(){
   const kijk = () => {
     nieuwWacht = null;
     // een nieuwe mijlpaal gaat voor: eerst het hele feest (keytags.js: feest, lichtspoor, vlucht, mijlpaalpagina), daarna dit venster
-    const bezig = document.getElementById("splash") || document.getElementById("vergrendel") || document.getElementById("ochtendScherm") || document.getElementById("reisFilm") || document.querySelector(".dlgback") ||
+    const bezig = document.getElementById("splash") || document.getElementById("vergrendel") || document.getElementById("ochtendScherm") || document.getElementById("reisFilm") || document.getElementById("uitlegFilm") || document.querySelector(".dlgback") ||
       document.querySelector(".ktshow, .feestbanier, .wegspoor") || (typeof mpOpen !== "undefined" && mpOpen) ||
       (typeof wegMomentBezig !== "undefined" && wegMomentBezig) || (typeof wegBezig !== "undefined" && wegBezig) ||
       (typeof ktShowNu !== "undefined" && ktShowNu) || (typeof wegFeestOpKomst === "function" && wegFeestOpKomst());

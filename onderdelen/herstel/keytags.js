@@ -756,6 +756,7 @@ function wegVrij(){
   if(document.documentElement.hasAttribute("data-slot") || document.documentElement.classList.contains("dagrond")) return false;
   if($("splash") || $("vergrendel") || document.querySelector(".dlgback")) return false;
   if(typeof nieuwOpen !== "undefined" && nieuwOpen) return false;   // venster al open (bijv. via het menu): eerst dat dicht
+  if(typeof uitlegFilmNodig === "function" && uitlegFilmNodig()) return false;   // het filmpje "Zo werkt Mijn dag" gaat bij de eerste keer voor (uitlegfilm.js)
   if([...document.querySelectorAll('[aria-modal="true"]')].some(n => n.getClientRects().length && getComputedStyle(n).display !== "none")) return false;
   return !!(wegNu && wegNu.jij && document.contains(wegNu.jij) && $("wegRij") && $("wegRij").clientWidth) && performance.now() - wegGetekend > 2300;
 }

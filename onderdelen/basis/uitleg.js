@@ -90,9 +90,14 @@ function toonUitlegAlsNieuw(){
   let n = 0;
   const kijk = () => {
     if(document.getElementById("splash") && n++ < 20){ setTimeout(kijk, 250); return; }
-    if(uitlegNodig()) openUitleg();
-    else if(typeof nieuwToonWanneerVrij === "function") nieuwToonWanneerVrij();   // "Wat is er nieuw?" (nieuw.js)
-    if(typeof ochtendNaOpstart === "function") ochtendNaOpstart();   // ochtendpop-up (ochtend.js) pas daarna
+    const verder = () => {
+      if(uitlegNodig()) openUitleg();
+      else if(typeof nieuwToonWanneerVrij === "function") nieuwToonWanneerVrij();   // "Wat is er nieuw?" (nieuw.js)
+      if(typeof ochtendNaOpstart === "function") ochtendNaOpstart();   // ochtendpop-up (ochtend.js) pas daarna
+    };
+    // eerst één keer het filmpje "Zo werkt Mijn dag" (uitlegfilm.js), daarna de rest
+    if(typeof uitlegFilmNodig === "function" && uitlegFilmNodig()) uitlegFilmWanneerVrij(verder);
+    else verder();
   };
   kijk();
 }
