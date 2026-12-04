@@ -188,14 +188,23 @@ async function dagSlotCanvas(e, S){
   x.fillText(vt("Morgen weer een nieuwe dag.", "Tomorrow is a new day."), W / 2, 73); x.textAlign = "left";
   return c;
 }
-// nummerbolletje (Word): donkerblauw met goud cijfer, wit randje en een dun gouden ringetje
+// nummerbolletje (Word), in punten precies zoals in de PDF (34,4 x 34,4): donkerblauw met goud cijfer, wit randje en een dun gouden ringetje
 async function dagNummerCanvas(n){
   await doLetters();
-  const [c, x] = doCanvas(44, 44, 4);
-  x.fillStyle = "rgba(201,151,58,.5)"; doRondje(x, 22, 22, 21.5); x.fillStyle = "#fff"; doRondje(x, 22, 22, 20.5);
-  x.fillStyle = DO_KL.navy; doRondje(x, 22, 22, 17);
-  x.fillStyle = DO_KL.goud2; x.font = "600 " + (n > 9 ? 15 : 17) + "px Fraunces, Georgia, serif"; x.textAlign = "center"; x.fillText(String(n), 22, 28);
+  const [c, x] = doCanvas(34.4, 34.4, 6);
+  x.fillStyle = "#e7d0a6"; doRondje(x, 17.2, 17.2, 17.2); x.fillStyle = "#fff"; doRondje(x, 17.2, 17.2, 16.4);
+  x.fillStyle = DO_KL.navy; doRondje(x, 17.2, 17.2, 13.5);
+  x.fillStyle = DO_KL.goud2; x.font = "600 12px Fraunces, Georgia, serif"; x.textAlign = "center"; x.fillText(String(n), 17.2, 21.4);
   return c;
+}
+// labeltje met het gekozen antwoord (Word), in punten zoals in de PDF: gouden afgerond randje, kleine hoofdletters
+async function dagLabelCanvas(tekst){
+  const t = String(tekst).toUpperCase(), [m, mx] = doCanvas(1, 1, 1);
+  mx.font = "700 7px Helvetica, Arial, sans-serif";
+  const w = Math.ceil(doSpatieBreed(mx, t, .6) + 16), h = 14, [c, x] = doCanvas(w + 1, h + 1, 6);
+  x.strokeStyle = DO_KL.goud2; x.lineWidth = .8; doRondeRechthoek(x, .5, .5, w, h, 7); x.stroke();
+  x.fillStyle = DO_KL.goud; x.font = "700 7px Helvetica, Arial, sans-serif"; doSpatie(x, t, 8.5, 10.1, .6);
+  return {c, w: w + 1, h: h + 1};
 }
 // cijferring (Word)
 async function dagRingCanvas(cijfer){

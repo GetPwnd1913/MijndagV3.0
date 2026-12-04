@@ -65,7 +65,8 @@ function pdfShapes(ops){
 // gekozen knopjes als labeltjes, planning in drie vakjes, cijfer in een ring en een zonsopkomst aan het eind.
 // Vragen en nummers in de sierletter Fraunces (ingesloten, dag-letter.js); de rest in Helvetica.
 let pdfSierBin = null;
-async function buildPdf(e){
+// info (optioneel, voor Word): krijgt ruimte = hoeveel punten er op de laatste pagina tussen de tekst en de zonsopkomst over is
+async function buildPdf(e, info){
   const W = 595.28, H = 841.89, PX = .75, XL = 42, XR = W - 42, TLX = 55.5, CX = 84, CW = XR - CX, BOTTOM = 46;
   const NAVY = [.110, .137, .278], NAVY2 = [.173, .208, .439], GOUD = [.788, .592, .227], GOUD2 = [.906, .761, .478], INK = [.165, .188, .271], MUT = [.420, .443, .525], SEP = [.902, .910, .941], WHITE = [1, 1, 1];
   const PIL = {f: [.945, .949, .973], r: [.878, .890, .937], t: NAVY2}, PILG = {f: [.984, .953, .890], r: [.937, .851, .678], t: [.478, .337, .082]};
@@ -213,6 +214,7 @@ async function buildPdf(e){
   // zonsopkomst onderaan de laatste pagina (als er plek is)
   const slotH = 170 * PX, metSlot = y - 10 > slotH;
   if(metSlot) img("Im3", 0, 0, W, slotH);
+  if(info) info.ruimte = y - 10 - slotH;
   // voettekst
   const voet = cp1252((vt("Mijn dag", "My day") + " · " + (F ? F.kort + " · " : "") + (e.soort === "extra" ? vt("Dagbeschouwing (andere vragen) van ", "Daily reflection (other questions) of ") : vt("Dagbeschouwing van ", "Daily reflection of ")) + longDate2(e.date)).toUpperCase());
   pages.forEach((p, i) => {
