@@ -2916,3 +2916,12 @@
   /* dagkaart: een zweem van de kleur van de dag */
   .hist .card.item:has(.emo[data-niveau]){background:linear-gradient(100deg,color-mix(in srgb,var(--kc,transparent) 16%,transparent) 0%,transparent 45%),linear-gradient(180deg,var(--glas-top),var(--glas-onder))}
   .hist .card.item:has(.emo[data-niveau="1"]){--kc:var(--k1)} .hist .card.item:has(.emo[data-niveau="2"]){--kc:var(--k2)} .hist .card.item:has(.emo[data-niveau="3"]){--kc:var(--k3)} .hist .card.item:has(.emo[data-niveau="4"]){--kc:var(--k4)}
+
+  /* ---- Android (Samsung e.d.): data-android op <html>, gezet in het script bovenin index.html. De iPhone verandert niet. ---- */
+  /* geen blauwe/grijze flits bij elke tik, en lang drukken op een knop selecteert geen tekst */
+  html[data-android]{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+  html[data-android] button,html[data-android] .chip,html[data-android] .kt,html[data-android] .dagring{-webkit-user-select:none;user-select:none}
+  /* in Chrome telt 100vh de adresbalk mee; dvh is de echt zichtbare hoogte, zodat de onderkant van een venster niet wegvalt */
+  html[data-android] .sheet{max-height:88dvh}
+  html[data-android] .dlg.sheet{max-height:calc(100dvh - 48px)}
+  html[data-android] .dlg.uitlegdlg{max-height:calc(100dvh - 32px)}

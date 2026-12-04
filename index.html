@@ -7,12 +7,13 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<script>/* weergave zo vroeg mogelijk (geen lichte flits): zelfde regel als pasModusToe in instellingen.js; met pincode (vergrendel.js) de inhoud meteen verbergen */(function(){try{var s=JSON.parse(localStorage.getItem("dagbeschouwing:settings")||"{}"),m=s.modus,h=document.documentElement;var d=m==="donker"||(m!=="licht"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(m==="licht"||m==="donker")h.setAttribute("data-modus",m);if(d)h.setAttribute("data-donker","");if(s.theme)h.setAttribute("data-theme",s.theme);if(s.taal==="en")h.setAttribute("data-taal","en");if(s.tekstgrootte==="groot"||s.tekstgrootte==="extra")h.setAttribute("data-tekst",s.tekstgrootte);var nu=new Date(),kl=/[?&]klok=(\d{1,2})(?::|%3A)(\d{2})/i.exec(location.search);var u=kl?+kl[1]+kl[2]/60:nu.getHours()+nu.getMinutes()/60;h.setAttribute("data-tod",u<6?"nacht":u<12?"ochtend":u<18?"middag":u<22?"avond":"nacht");h.setAttribute("data-laag",h.getAttribute("data-tod")+(d?"D":""));}catch(e){}try{var l=JSON.parse(localStorage.getItem("dagbeschouwing:lock")||"null");if(l&&l.hash)document.documentElement.setAttribute("data-slot","");}catch(e){}})();</script>
+<script>/* weergave zo vroeg mogelijk (geen lichte flits): zelfde regel als pasModusToe in instellingen.js; met pincode (vergrendel.js) de inhoud meteen verbergen */(function(){try{var s=JSON.parse(localStorage.getItem("dagbeschouwing:settings")||"{}"),m=s.modus,h=document.documentElement;var d=m==="donker"||(m!=="licht"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(m==="licht"||m==="donker")h.setAttribute("data-modus",m);if(d)h.setAttribute("data-donker","");if(s.theme)h.setAttribute("data-theme",s.theme);if(s.taal==="en")h.setAttribute("data-taal","en");if(s.tekstgrootte==="groot"||s.tekstgrootte==="extra")h.setAttribute("data-tekst",s.tekstgrootte);var nu=new Date(),kl=/[?&]klok=(\d{1,2})(?::|%3A)(\d{2})/i.exec(location.search);var u=kl?+kl[1]+kl[2]/60:nu.getHours()+nu.getMinutes()/60;h.setAttribute("data-tod",u<6?"nacht":u<12?"ochtend":u<18?"middag":u<22?"avond":"nacht");h.setAttribute("data-laag",h.getAttribute("data-tod")+(d?"D":""));if(/Android/i.test(navigator.userAgent)||/[?&]android=1/.test(location.search))h.setAttribute("data-android","");}catch(e){}try{var l=JSON.parse(localStorage.getItem("dagbeschouwing:lock")||"null");if(l&&l.hash)document.documentElement.setAttribute("data-slot","");}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mijn dag">
 <meta name="theme-color" content="#2f6f62">
+<meta name="color-scheme" content="light dark">
 <title>Mijn dag</title>
 <link rel="icon" type="image/svg+xml" href="iconen/icon.svg">
 <link rel="apple-touch-icon" href="iconen/apple-touch-icon.png">
@@ -275,13 +276,13 @@
       <div class="note" id="backupLast" style="margin-top:12px"></div>
       <div class="bkuitleg">
         <div class="bkstap"><b data-en="Not automatic">Niet vanzelf</b><span data-en="A backup is not made automatically. You make it here and keep the file yourself, for example in iCloud Drive or in your email. The app reminds you every two weeks.">Een back-up gaat niet vanzelf. Jij maakt hem hier en bewaart het bestand zelf, bijvoorbeeld in iCloud Drive of in je mail. De app herinnert je er om de twee weken aan.</span></div>
-        <div class="bkstap"><b data-en="Restoring">Terugzetten</b><span data-en="New phone or everything lost? Tap ‘Restore a backup’ and choose your backup file (on the iPhone: in Files). Your days and settings come back. What is already on this device is kept.">Nieuwe telefoon of alles kwijt? Tik op ‘Back-up terugzetten’ en kies je back-upbestand (op de iPhone: in Bestanden). Je dagen en instellingen komen terug. Wat al op dit toestel staat, blijft bewaard.</span></div>
+        <div class="bkstap"><b data-en="Restoring">Terugzetten</b><span data-en="New phone or everything lost? Tap ‘Restore a backup’ and choose your backup file (on the iPhone: in Files; on Android: in My Files or Downloads). Your days and settings come back. What is already on this device is kept.">Nieuwe telefoon of alles kwijt? Tik op ‘Back-up terugzetten’ en kies je back-upbestand (op de iPhone: in Bestanden; op Android: in Mijn bestanden of Downloads). Je dagen en instellingen komen terug. Wat al op dit toestel staat, blijft bewaard.</span></div>
       </div>
       <div class="note" id="backupMsg" role="status" aria-live="polite"></div>
       <input type="file" id="backupFile" accept="application/json,.json" class="hidden">
     </div>
   </section>
-  <footer class="credits" data-en="My day v4.0 (f13be5b) · Made by Roy · 2026">Mijn dag v4.0 (f13be5b) · Gemaakt door Roy · 2026</footer>
+  <footer class="credits" data-en="My day v4.0 (72abd25) · Made by Roy · 2026">Mijn dag v4.0 (72abd25) · Gemaakt door Roy · 2026</footer>
 </div>
 
 <div class="drawer-bg" id="drawerBg"></div>
@@ -445,6 +446,7 @@
 <script src="onderdelen/basis/lucht.js"></script>
 <script src="onderdelen/basis/vergrendel.js"></script>
 <script src="onderdelen/basis/toegankelijkheid.js"></script>
+<script src="onderdelen/basis/terugknop.js"></script>
 <script src="onderdelen/basis/start.js"></script>
 <script src="onderdelen/basis/sw-register.js"></script>
 </body>

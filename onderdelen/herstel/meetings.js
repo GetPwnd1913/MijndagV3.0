@@ -236,7 +236,8 @@ function allMeetings(){
 const meetStars = () => Array.isArray(settings.meetStars) ? settings.meetStars : [];
 const isStar = m => meetStars().indexOf(m.id) >= 0;
 const meetSort = (a, b) => (DAY_ORDER.indexOf(a.d) - DAY_ORDER.indexOf(b.d)) || String(a.t).localeCompare(String(b.t)) || a.city.localeCompare(b.city);
-const routeUrl = m => "https://maps.apple.com/?q=" + encodeURIComponent(m.addr || m.city);
+// route: op Android Google Maps (opent de kaarten-app), anders Apple Kaarten
+const routeUrl = m => (/Android/i.test(navigator.userAgent) ? "https://www.google.com/maps/search/?api=1&query=" : "https://maps.apple.com/?q=") + encodeURIComponent(m.addr || m.city);
 const meetWhere = m => [m.loc, m.addr].filter(Boolean).join(", ");
 
 async function toggleStar(m){
