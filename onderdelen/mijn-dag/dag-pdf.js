@@ -176,7 +176,8 @@ async function buildPdf(e){
       }
     }
   };
-  QUESTIONS.forEach((q, i) => {
+  const VR = typeof dbVragenVan === "function" ? dbVragenVan(e) : QUESTIONS;   // extra dagbeschouwing: andere vragen (extra-vragen.js)
+  VR.forEach((q, i) => {
     let lines = answerLines(q, e);
     const a = e.answers && e.answers[q.id];
     const badge = q.type === "scale" && a && a.level ? optLabel(q, a.level) : null;
@@ -224,14 +225,14 @@ async function buildPdf(e){
     } else tekenRegels(lines, CX, CW, GOUDEN.indexOf(q.id) >= 0);
     pg.bot = y - 4;
     inVraag = false;
-    if(i < QUESTIONS.length - 1){ y -= 7; if(y - 24 > BOTTOM) ops.push(col(SEP) + " RG 0.7 w " + f(CX) + " " + f(y) + " m " + f(XR) + " " + f(y) + " l S"); y -= 13; }
+    if(i < VR.length - 1){ y -= 7; if(y - 24 > BOTTOM) ops.push(col(SEP) + " RG 0.7 w " + f(CX) + " " + f(y) + " m " + f(XR) + " " + f(y) + " l S"); y -= 13; }
   });
   eindLijn(); pg.top = null;
   // zonsopkomst onderaan de laatste pagina (als er plek is)
   const slotH = 170 * PX, metSlot = y - 10 > slotH;
   if(metSlot) img("Im3", 0, 0, W, slotH);
   // voettekst
-  const voet = cp1252((vt("Mijn dag", "My day") + " · " + (F ? F.kort + " · " : "") + vt("Dagbeschouwing van ", "Daily reflection of ") + longDate2(e.date)).toUpperCase());
+  const voet = cp1252((vt("Mijn dag", "My day") + " · " + (F ? F.kort + " · " : "") + (e.soort === "extra" ? vt("Dagbeschouwing (andere vragen) van ", "Daily reflection (other questions) of ") : vt("Dagbeschouwing van ", "Daily reflection of ")) + longDate2(e.date)).toUpperCase());
   pages.forEach((p, i) => {
     ops = p.ops;
     const c = metSlot && i === pages.length - 1 ? [.93, .92, .97] : [.60, .63, .70];

@@ -619,6 +619,7 @@ function render(){
   renderStap();
   updateProgress();
   if(typeof renderHome === "function") renderHome();
+  if(typeof renderExtra === "function") renderExtra();   // extra-vragen.js
 }
 function updateProgress(){
   const n = QUESTIONS.filter(isDone).length;

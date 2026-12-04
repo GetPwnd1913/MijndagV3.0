@@ -1,9 +1,10 @@
 // © 2026 Roy van Dalem. Alle rechten voorbehouden.
 // ---------- menu & pagina's ----------
-const VIEWS = {home:["Vandaag","Today"], today:["Dagbeschouwing","Daily reflection"], jft:["Alleen voor vandaag","Just for Today"], hist:["Eerdere dagen","Earlier days"], month:["Maandoverzicht","Month overview"], patterns:["Mijn patronen","My patterns"], review:["Weekterugblik","Week in review"], talk:["1-op-1 & weekdoel","1-to-1 & weekly goal"], wf:["Weekformulieren","Weekly forms"], meetings:["Meetings","Meetings"], steps:["Stappenwerk","Step work"], sos:["Noodplan","Emergency plan"], werkboek:["Mijn werkboek","My workbook"], backup:["Back-up","Backup"]};
+const VIEWS = {home:["Vandaag","Today"], today:["Dagbeschouwing","Daily reflection"], extra:["Andere vragen","Other questions"], jft:["Alleen voor vandaag","Just for Today"], hist:["Eerdere dagen","Earlier days"], month:["Maandoverzicht","Month overview"], patterns:["Mijn patronen","My patterns"], review:["Weekterugblik","Week in review"], talk:["1-op-1 & weekdoel","1-to-1 & weekly goal"], wf:["Weekformulieren","Weekly forms"], meetings:["Meetings","Meetings"], steps:["Stappenwerk","Step work"], sos:["Noodplan","Emergency plan"], werkboek:["Mijn werkboek","My workbook"], backup:["Back-up","Backup"]};
 // grote titel bovenaan elk scherm (niet op het beginscherm): pictogram uit het menu, titel en een korte zin
 const SCHERM_ZIN = {
   today: ["Kijk rustig terug op je dag", "Take a calm look back at your day"],
+  extra: ["Een extra dagbeschouwing met andere vragen", "An extra daily reflection with other questions"],
   jft: ["Een tekst om je dag mee te beginnen", "A reading to start your day with"],
   hist: ["Al je dagen op een rij", "All your days in a row"],
   month: ["Je maand in één oogopslag", "Your month at a glance"],
@@ -56,6 +57,7 @@ function showView(v){
   if(v === "jft"){ jftShift = 0; renderJft(); }
   if(v === "talk"){ goalWeek = null; renderTalkView(); }
   if(v === "steps") renderSteps();
+  if(v === "extra") renderExtra();
   if(v === "meetings") renderMeetings();
   if(v === "wf") renderWf();
   if(v === "home"){

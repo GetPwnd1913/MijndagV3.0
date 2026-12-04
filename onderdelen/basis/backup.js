@@ -42,6 +42,7 @@ $("backupFile").onchange = async ev => {
       const clean = {date:e.date, answers:e.answers||{}, cijfer:e.cijfer||"", planDone:e.planDone||{}, updated:e.updated||Date.now()};
       if(e.ochtend) clean.ochtend = e.ochtend;   // ochtendmoment (alleen als het er is; oude back-ups hebben het niet)
       if(e.slaap) clean.slaap = e.slaap;         // slaapblok (slaap.js)
+      if(e.extra && typeof e.extra === "object") clean.extra = e.extra;   // extra dagbeschouwing met andere vragen (extra-vragen.js)
       if(e.ster) clean.ster = 1;                 // dag bewaard met een ster (geschiedenis.js)
       local.set("day:"+clean.date, clean);
       if(col){ try{ await col.doc(clean.date).set(clean); }catch(err){} }
@@ -106,6 +107,7 @@ function vulInstellingenAan(huidig, backup){
 function bkTeBewaren(e){
   if(!e || !e.date) return false;
   if(hasContent(e)) return true;
+  if(typeof extraIngevuld === "function" && extraIngevuld(e)) return true;
   const o = e.ochtend;
   if(o && typeof o === "object" && Object.keys(o).some(k => k !== "tijd" && o[k] !== "" && o[k] != null && !(Array.isArray(o[k]) && !o[k].length))) return true;
   return Object.values(e.planDone || {}).some(Boolean);

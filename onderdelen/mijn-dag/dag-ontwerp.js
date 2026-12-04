@@ -90,7 +90,7 @@ function doRegels(x, t, w, max){
 // gegevens voor de kop: titel, kaartjes en (op een mijlpaaldag) het feest
 function dagKopGegevens(e){
   const F = typeof dagFeest === "function" ? dagFeest(e) : null, d = daysClean(e.date), kaartjes = [];
-  kaartjes.push({groot: String(parseInt(e.cijfer, 10) > 0 ? parseInt(e.cijfer, 10) : "–"), titel: vt("Cijfer", "Score"), sub: vt("voor deze dag", "for this day")});
+  if(e.soort !== "extra") kaartjes.push({groot: String(parseInt(e.cijfer, 10) > 0 ? parseInt(e.cijfer, 10) : "–"), titel: vt("Cijfer", "Score"), sub: vt("voor deze dag", "for this day")});
   if(d !== null) kaartjes.push({groot: String(d), titel: d === 1 ? vt("Dag clean", "Day clean") : vt("Dagen clean", "Days clean"), sub: settings.since ? vt("sinds ", "since ") + doDatum(settings.since) : ""});
   const sl = typeof slaapVakjes === "function" ? slaapVakjes(e) : null;
   if(sl){
@@ -99,7 +99,7 @@ function dagKopGegevens(e){
       sub: [tijd, v[2] ? vt("wakker: ", "woke: ") + v[2].toLowerCase() : ""].filter(Boolean).join(" · ")});
   }
   return {F, laag: dagLaag(e), kaartjes, dag: doDag(e.date), datum: doDatum(e.date),
-    kick: F ? F.kick : (vt("Dagbeschouwing", "Daily reflection") + (settings.naam ? " · " + settings.naam : "")).toUpperCase(),
+    kick: F ? F.kick : ((e.soort === "extra" ? vt("Dagbeschouwing · andere vragen", "Daily reflection · other questions") : vt("Dagbeschouwing", "Daily reflection")) + (settings.naam ? " · " + settings.naam : "")).toUpperCase(),
     onder: F ? F.titel : vt("Eén dag tegelijk", "One day at a time")};
 }
 const DO_KOP_H = 396, DO_LUCHT_H = 340;

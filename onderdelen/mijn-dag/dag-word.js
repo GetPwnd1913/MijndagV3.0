@@ -161,7 +161,8 @@ function documentXml(e){
     }
     return uit;
   };
-  const rijen = QUESTIONS.map((q, i) => {
+  const VR = typeof dbVragenVan === "function" ? dbVragenVan(e) : QUESTIONS;   // extra dagbeschouwing: andere vragen (extra-vragen.js)
+  const rijen = VR.map((q, i) => {
     let lines = answerLines(q, e);
     const a = e.answers && e.answers[q.id];
     const badge = q.type === "scale" && a && a.level ? optLabel(q, a.level) : null;
@@ -179,7 +180,7 @@ function documentXml(e){
     } else if(cijfer > 0){
       inhoud += tabel([1300, INW - 300 - 1300], [tc(1300, p(wPlaatje("rId12", 4, "Cijfer", 46, 46), {after: 0}), {va: "center"}) + tc(INW - 300 - 1300, regels(lines, false) || p("", {after: 0}), {va: "center"})]) + p("", {after: 0});
     } else inhoud += regels(lines, GOUDEN.indexOf(q.id) >= 0);
-    const laatste = i === QUESTIONS.length - 1;
+    const laatste = i === VR.length - 1;
     return tc(NRW, p(wPlaatje("rId" + (20 + i), 100 + i, "Nummer " + (i + 1), 27, 27), {after: 0}), {t: 40}) +
       tc(INW, inhoud, {randen: rand("left", WD.goud2, 12) + (laatste ? "" : rand("bottom", WD.sep)), t: 40, b: laatste ? 120 : 240, l: 300});
   });
@@ -193,7 +194,7 @@ function footerXml(e){
   const rr = t => '<w:r><w:rPr><w:caps/><w:color w:val="9AA0B3"/><w:spacing w:val="10"/><w:sz w:val="14"/></w:rPr><w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>';
   const fld = ["begin", null, "separate", "1", "end"].map((x, i) => '<w:r><w:rPr><w:color w:val="9AA0B3"/><w:sz w:val="14"/></w:rPr>' + (i === 1 ? '<w:instrText xml:space="preserve"> PAGE </w:instrText>' : i === 3 ? '<w:t>1</w:t>' : '<w:fldChar w:fldCharType="' + x + '"/>') + '</w:r>').join("");
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + W_NS + '><w:p><w:pPr><w:jc w:val="center"/></w:pPr>' +
-    rr(vt("Mijn dag", "My day") + "  ·  " + (F ? F.kort + "  ·  " : "") + vt("Dagbeschouwing van ", "Daily reflection of ") + longDate2(e.date) + "  ·  ") + fld + '</w:p></w:ftr>';
+    rr(vt("Mijn dag", "My day") + "  ·  " + (F ? F.kort + "  ·  " : "") + (e.soort === "extra" ? vt("Dagbeschouwing (andere vragen) van ", "Daily reflection (other questions) of ") : vt("Dagbeschouwing van ", "Daily reflection of ")) + longDate2(e.date) + "  ·  ") + fld + '</w:p></w:ftr>';
 }
 const DOCX_PARTS = {
   "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>',
@@ -204,7 +205,7 @@ const DOCX_PARTS = {
 };
 // alle onderdelen van het Word-bestand (tekst en plaatjes)
 window.__dagDocParts = async e => {
-  const nQ = QUESTIONS.length, cijfer = parseInt(e.cijfer, 10);
+  const nQ = (typeof dbVragenVan === "function" ? dbVragenVan(e) : QUESTIONS).length, cijfer = parseInt(e.cijfer, 10);
   const [kop, strook] = await Promise.all([dagKopCanvas(e, 2.2), dagStrookCanvas(e, 2.2)]);
   const media = {"word/media/kop.jpg": doBytes(doBin(kop, true)), "word/media/strook.jpg": doBytes(doBin(strook, true))};
   for(let i = 0; i < nQ; i++) media["word/media/nr" + (i + 1) + ".png"] = doBytes(doBin(await dagNummerCanvas(i + 1)));

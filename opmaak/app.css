@@ -233,6 +233,12 @@
   .drawer button.sos,.drawer button.sos .ic{color:var(--danger-text,var(--danger));font-weight:600}
   .drawer button.sos.on{background:color-mix(in srgb,var(--danger) 12%,transparent)}
   .drawer button.sos.on::before{background:var(--danger)}
+  /* extra dagbeschouwing (extra-vragen.js): ingesprongen onder Dagbeschouwing, iets kleiner */
+  .drawer button.subknop{padding-left:calc(var(--ruimte-3) + 26px);font-size:var(--fs-tekst)}
+  .drawer button.subknop .ic{width:18px;height:18px}
+  .linkbtn.extralink{display:block;margin:var(--ruimte-3) auto 0;font-weight:600}
+  #view-extra .linkbtn.extralink{margin:0 0 var(--ruimte-3)}
+  #view-extra textarea{min-height:90px}
   .sosinp{flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--hoek-s);padding:9px 10px;font:inherit;font-size:var(--fs-lees);background:var(--bg);color:var(--ink)}
   .soslist{margin:var(--ruimte-2) 0 0;padding:0;list-style:none}
   .soslist li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:calc(17px*var(--ts));cursor:pointer}
