@@ -98,7 +98,7 @@ async function talkVerstuur(){
   const tekst = vt("Hoi,\n\nIn de bijlage staat mijn samenvatting voor onze 1-op-1.\n\nGroet", "Hi,\n\nAttached is my summary for our 1-to-1.\n\nRegards") + (naam ? ",\n" + naam : "");
   const bestand = vt("Samenvatting 1-op-1 ", "1-to-1 summary ") + tot + ".pdf";
   let pdf;
-  try{ pdf = talkSamenvattingPdf(); }catch(e){ toast(vt("Het bestand maken lukte niet.", "Could not create the file."), true); return; }
+  try{ pdf = await talkSamenvattingPdf(); }catch(e){ toast(vt("Het bestand maken lukte niet.", "Could not create the file."), true); return; }
   const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   try{
     const file = new File([pdf], bestand, {type: "application/pdf"});

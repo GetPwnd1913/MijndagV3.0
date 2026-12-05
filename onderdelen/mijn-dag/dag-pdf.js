@@ -65,6 +65,26 @@ function pdfShapes(ops){
 // gekozen knopjes als labeltjes, planning in drie vakjes, cijfer in een ring en een zonsopkomst aan het eind.
 // Vragen en nummers in de sierletter Fraunces (ingesloten, dag-letter.js); de rest in Helvetica.
 let pdfSierBin = null;
+// breedte en regels afbreken met de sierletter (F4) erbij; gebruikt door de samenvatting 1-op-1
+function hemelTw(bin, size, font){
+  if(font !== "F4") return textW(bin, size, font === "F2");
+  let w = 0; for(let i = 0; i < bin.length; i++){ const c = bin.charCodeAt(i); w += c >= 32 && c < 256 ? (PDF_SIER_W[c - 32] || 500) : 500; } return w * size / 1000;
+}
+function hemelWrap(text, size, font, maxW){
+  const out = [];
+  String(text).split("\n").forEach(par => {
+    let line = "";
+    cp1252(par).split(" ").forEach(wd => {
+      const cand = line ? line + " " + wd : wd;
+      if(hemelTw(cand, size, font) <= maxW || !line){
+        if(!line && hemelTw(wd, size, font) > maxW){ let piece = ""; for(const ch of wd){ if(hemelTw(piece + ch, size, font) > maxW){ out.push(piece); piece = ch; } else piece += ch; } line = piece; }
+        else line = cand;
+      } else { out.push(line); line = wd; }
+    });
+    out.push(line);
+  });
+  return out;
+}
 // info (optioneel, voor Word): krijgt ruimte = hoeveel punten er op de laatste pagina tussen de tekst en de zonsopkomst over is
 async function buildPdf(e, info){
   const W = 595.28, H = 841.89, PX = .75, XL = 42, XR = W - 42, TLX = 55.5, CX = 84, CW = XR - CX, BOTTOM = 46;
@@ -223,7 +243,12 @@ async function buildPdf(e, info){
     txt(voet, XL, 16, 7, "F1", c, .5);
     const nr = (i + 1) + " / " + pages.length; txt(nr, XR - tw(nr, 7, "F1") - nr.length * .5, 16, 7, "F1", c, .5);
   });
-  // ---- bestand samenstellen ----
+  return hemelPdfBestand(pages.map(p => p.ops), IM, W, H);
+}
+// ---- PDF-bestand in het ontwerp Hemel samenstellen: Helvetica (F1-F3), Fraunces (F4) en drie plaatjes (Im1 kop, Im2 strook, Im3 slot) ----
+// ook gebruikt door de samenvatting 1-op-1 (een-op-een-pdf.js). pages = lijst met tekenopdrachten per pagina.
+function hemelPdfBestand(pages, IM, W, H){
+  if(!pdfSierBin) pdfSierBin = atob(PDF_SIER_B64);
   const objs = [];
   objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
   const fontObj = n => "<< /Type /Font /Subtype /Type1 /BaseFont /" + n + " /Encoding /WinAnsiEncoding >>";
@@ -235,7 +260,7 @@ async function buildPdf(e, info){
   IM.forEach((m, i) => { objs[9 + i] = "<< /Type /XObject /Subtype /Image /Width " + m.w + " /Height " + m.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + m.data.length + " >>\nstream\n" + m.data + "\nendstream"; });
   const kids = [];
   pages.forEach((p, i) => {
-    const pid = 12 + i * 2, cid = pid + 1, stream = p.ops.join("\n");
+    const pid = 12 + i * 2, cid = pid + 1, stream = p.join("\n");
     objs[cid] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
     objs[pid] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << /Im1 9 0 R /Im2 10 0 R /Im3 11 0 R >> >> /Contents " + cid + " 0 R >>";
     kids.push(pid + " 0 R");

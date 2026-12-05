@@ -104,9 +104,10 @@ function dagKopGegevens(e){
 }
 const DO_KOP_H = 396, DO_LUCHT_H = 340;
 // grote kop (794 x 396 "px" = A4-breedte): lucht, titel en de kaartjes die half over de rand vallen
-async function dagKopCanvas(e, S){
+// eigen (optioneel): eigen kopgegevens in dezelfde vorm als dagKopGegevens (samenvatting 1-op-1); e.date is dan alleen het zaadje
+async function dagKopCanvas(e, S, eigen){
   await doLetters();
-  const G = dagKopGegevens(e), L = DO_LUCHT[G.laag], W = 794, rnd = doToeval(e.date + G.laag);
+  const G = eigen || dagKopGegevens(e), L = DO_LUCHT[G.laag], W = 794, rnd = doToeval(e.date + G.laag);
   const [c, x] = doCanvas(W, DO_KOP_H, S || 2.2);
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, DO_KOP_H);
   x.save(); x.beginPath(); x.rect(0, 0, W, DO_LUCHT_H); x.clip();
@@ -161,21 +162,21 @@ async function dagKopCanvas(e, S){
   });
   return c;
 }
-// smalle strook boven een vervolgpagina (794 x 86)
-async function dagStrookCanvas(e, S){
+// smalle strook boven een vervolgpagina (794 x 86); eigen (optioneel) = {laag, titel}
+async function dagStrookCanvas(e, S, eigen){
   await doLetters();
-  const G = dagKopGegevens(e), L = DO_LUCHT[G.laag], W = 794, H = 86, rnd = doToeval(e.date + "strook");
+  const G = eigen ? {laag: eigen.laag, dag: ""} : dagKopGegevens(e), L = DO_LUCHT[G.laag], W = 794, H = 86, rnd = doToeval(e.date + "strook");
   const [c, x] = doCanvas(W, H, S || 2.2);
   doLucht(x, L, W, H, rnd, {opzij: true, klein: true});
   if(L.licht === "maan") doMaan(x, 720, 40, 13, L.lucht[2][1]); else doZon(x, 720, 40, 11);
   x.fillStyle = L.heuvel[1]; x.beginPath(); x.moveTo(0, 74); x.bezierCurveTo(200, 62, 400, 78, 600, 68); x.bezierCurveTo(700, 63, 760, 66, W, 70); x.lineTo(W, H); x.lineTo(0, H); x.fill();
-  x.fillStyle = "#fff"; x.font = "600 21px Fraunces, Georgia, serif"; const t = G.dag + " " + doDatum(e.date).replace(/\s\d{4}$/, "");
+  x.fillStyle = "#fff"; x.font = "600 21px Fraunces, Georgia, serif"; const t = eigen ? eigen.titel : G.dag + " " + doDatum(e.date).replace(/\s\d{4}$/, "");
   x.fillText(t, 56, 50); const tw = x.measureText(t).width;
   x.fillStyle = DO_KL.goud2; x.font = "400 11px Figtree, Helvetica, Arial, sans-serif"; doSpatie(x, vt("VERVOLG", "CONTINUED"), 56 + tw + 14, 49, 2.6);
   return c;
 }
-// zonsopkomst aan het eind (794 x 170)
-async function dagSlotCanvas(e, S){
+// zonsopkomst aan het eind (794 x 170); tekst (optioneel) in plaats van "Morgen weer een nieuwe dag."
+async function dagSlotCanvas(e, S, tekst){
   await doLetters();
   const W = 794, H = 170, [c, x] = doCanvas(W, H, S || 2.2);
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
@@ -185,7 +186,7 @@ async function dagSlotCanvas(e, S){
   x.fillStyle = "#3a3f78"; x.beginPath(); x.moveTo(0, 120); x.bezierCurveTo(120, 100, 250, 116, 397, 108); x.bezierCurveTo(540, 100, 640, 98, W, 112); x.lineTo(W, H); x.lineTo(0, H); x.fill();
   x.fillStyle = "#232853"; x.beginPath(); x.moveTo(0, 140); x.bezierCurveTo(160, 124, 300, 138, 450, 132); x.bezierCurveTo(600, 126, 690, 124, W, 134); x.lineTo(W, H); x.lineTo(0, H); x.fill();
   x.fillStyle = DO_KL.navy; x.font = "italic 300 20px Fraunces, Georgia, serif"; x.textAlign = "center";
-  x.fillText(vt("Morgen weer een nieuwe dag.", "Tomorrow is a new day."), W / 2, 73); x.textAlign = "left";
+  x.fillText(tekst || vt("Morgen weer een nieuwe dag.", "Tomorrow is a new day."), W / 2, 73); x.textAlign = "left";
   return c;
 }
 // nummerbolletje (Word), in punten precies zoals in de PDF (34,4 x 34,4): donkerblauw met goud cijfer, wit randje en een dun gouden ringetje
