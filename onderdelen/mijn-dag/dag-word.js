@@ -204,14 +204,15 @@ function documentXml(e, M){
 }
 // voettekst zoals in de PDF: links de titel, rechts "1 / 2"; met slot: op de laatste pagina de zonsopkomst erachter en lichte tekst
 // (een IF-veld: Word rekent per pagina uit of het de laatste is; zonder bijwerken blijft de gewone grijze regel staan)
-function footerXml(e, slot){
-  const F = typeof dagFeest === "function" ? dagFeest(e) : null, GRIJS = "9AA0B3", LICHT = "EDEBF7";
+// eigen (optioneel): eigen tekst links (weekformulieren); e wordt dan niet gebruikt
+function footerXml(e, slot, eigen){
+  const F = !eigen && typeof dagFeest === "function" ? dagFeest(e) : null, GRIJS = "9AA0B3", LICHT = "EDEBF7";
   const rp = c => '<w:rPr><w:caps/><w:color w:val="' + c + '"/><w:spacing w:val="10"/><w:sz w:val="14"/></w:rPr>';
   const rr = (t, c) => '<w:r>' + rp(c) + '<w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>';
   const fc = soort => '<w:r>' + rp(GRIJS) + '<w:fldChar w:fldCharType="' + soort + '"/></w:r>';
   const ins = t => '<w:r>' + rp(GRIJS) + '<w:instrText xml:space="preserve">' + t + '</w:instrText></w:r>';
   const veld = (code, c) => fc("begin") + ins(" " + code + " ") + fc("separate") + rr("1", c) + fc("end");
-  const tekst = vt("Mijn dag", "My day") + " · " + (F ? F.kort + " · " : "") + (e.soort === "extra" ? vt("Dagbeschouwing (andere vragen) van ", "Daily reflection (other questions) of ") : vt("Dagbeschouwing van ", "Daily reflection of ")) + longDate2(e.date);
+  const tekst = eigen || vt("Mijn dag", "My day") + " · " + (F ? F.kort + " · " : "") + (e.soort === "extra" ? vt("Dagbeschouwing (andere vragen) van ", "Daily reflection (other questions) of ") : vt("Dagbeschouwing van ", "Daily reflection of ")) + longDate2(e.date);
   const regel = c => rr(tekst, c) + '<w:r><w:tab/></w:r>' + veld("PAGE", c) + rr(" / ", c) + veld("NUMPAGES", c);
   let inhoud = regel(GRIJS);
   if(slot){

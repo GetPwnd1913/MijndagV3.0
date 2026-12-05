@@ -4,8 +4,12 @@
 // Verschijnt elke keer, tot je "Niet meer laten zien" aanvinkt: dan staat settings.nieuwGezien = NIEUW_VERSIE.
 // Bij een volgende update met nieuws: NIEUW_VERSIE en NIEUW_ITEMS aanpassen, dan komt het venster weer.
 // Op een nieuw toestel komt eerst de uitleg (uitleg.js); dan niet ook nog dit venster.
-const NIEUW_VERSIE = "2026-12-05-2";
+const NIEUW_VERSIE = "2026-12-05-3";
 const NIEUW_ITEMS = [
+  {icoon: "calendar", kleur: "var(--accent)", naar: "wf",
+   t: "Je weekformulieren in een nieuw jasje", te: "Your weekly forms in a new look",
+   u: "De PDF- en Word-bestanden van de Weekendvoorbespreking en de Wekelijkse Update hebben nu dezelfde opmaak als je dagbeschouwing: een lucht bovenaan, nachtblauw en goud. De vragen en je antwoorden staan op dezelfde plek als eerst.",
+   ue: "The PDF and Word files of the Weekend plan and the Weekly update now have the same design as your daily reflection: a sky at the top, night blue and gold. The questions and your answers are in the same place as before."},
   {icoon: "film", kleur: "var(--accent)", naar: "uitlegfilm",
    t: "Filmpje: zo werkt Mijn dag", te: "Video: how My day works",
    u: "In anderhalve minuut zie je hoe de app werkt, met gesproken uitleg. Terugkijken kan altijd via het menu › Over de app.",
@@ -26,22 +30,6 @@ const NIEUW_ITEMS = [
    t: "Meetings bij jou in de buurt", te: "Meetings near you",
    u: "Vul je plaats of adres in bij Meetings. Dan zie je alle meetings van NA, AA en CA binnen 30 km, met de afstand erbij.",
    ue: "Enter your town or address under Meetings. You will then see all NA, AA and CA meetings within 30 km, with the distance."},
-  {icoon: "target", kleur: "var(--tv-groen)", naar: "talk",
-   t: "Je weekdoel, mooier en handiger", te: "Your weekly goal, nicer and handier",
-   u: "Zie in één oogopslag hoe je week gaat. Haal een doel en er volgt een klein feestje. Wat vorige week niet lukte, neem je met één tik mee.",
-   ue: "See at a glance how your week is going. Reach a goal and there is a little celebration. What didn't work out last week, you carry over with one tap."},
-  {icoon: "calendar", kleur: "var(--warm)", naar: "talk-punten",
-   t: "Klaar voor je 1-op-1", te: "Ready for your 1-to-1",
-   u: "Zet de datum van je volgende gesprek erin, markeer wat belangrijk is, en maak van een afspraak meteen een weekdoel.",
-   ue: "Add the date of your next talk, mark what is important, and turn an agreement straight into a weekly goal."},
-  {icoon: "star", kleur: "var(--tv-groen)", naar: "home",
-   t: "Jouw weg door de seizoenen", te: "Your road through the seasons",
-   u: "Jouw weg verandert mee met het seizoen, en je volgende keytag loopt langzaam vol met kleur.",
-   ue: "Your road changes with the seasons, and your next keytag slowly fills up with colour."},
-  {icoon: "gschema", kleur: "var(--accent)", naar: "werkboek",
-   t: "Mijn werkboek", te: "My workbook",
-   u: "Nieuw in het menu: zes opdrachten zoals je ze in de verslavingszorg meekrijgt. Terugvalpreventieplan, Nee zeggen, G-schema, Beslisbalans, Netwerkkaart en Plezierlijst. Je kunt ze downloaden als Word of PDF.",
-   ue: "New in the menu: six assignments like the ones you get in addiction care. Relapse prevention plan, Saying no, ABC diary, Decision balance, Network map and Fun list. You can download them as Word or PDF."},,
 ];
 const nieuwNodig = () => settings.nieuwGezien !== NIEUW_VERSIE;
 async function nieuwNietMeer(){

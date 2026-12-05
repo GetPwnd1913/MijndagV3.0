@@ -1,5 +1,6 @@
 // © 2026 Roy van Dalem. Alle rechten voorbehouden.
 // ---------- dagbeschouwing als PDF en Word: ontwerp "Hemel" (nachtblauw en goud) ----------
+// (ook gebruikt door de samenvatting 1-op-1 en de Weekendvoorbespreking / Wekelijkse Update in week/exporteren.js)
 // Tekent de plaatjes die dag-pdf.js en dag-word.js allebei gebruiken: de lucht bovenaan met datum en kaartjes
 // (cijfer, dagen clean, slaap), de smalle strook boven een vervolgpagina, de zonsopkomst aan het eind,
 // de nummerbolletjes en de cijferring (Word). De lucht volgt het moment waarop de dag is ingevuld.
@@ -173,6 +174,23 @@ async function dagStrookCanvas(e, S, eigen){
   x.fillStyle = "#fff"; x.font = "600 21px Fraunces, Georgia, serif"; const t = eigen ? eigen.titel : G.dag + " " + doDatum(e.date).replace(/\s\d{4}$/, "");
   x.fillText(t, 56, 50); const tw = x.measureText(t).width;
   x.fillStyle = DO_KL.goud2; x.font = "400 11px Figtree, Helvetica, Arial, sans-serif"; doSpatie(x, vt("VERVOLG", "CONTINUED"), 56 + tw + 14, 49, 2.6);
+  return c;
+}
+// lage kop (794 x 160) voor de weekformulieren: lucht met heuvels, klein kopje in goud, titel in de sierletter en een regel eronder
+const DO_KLEIN_H = 160;
+async function hemelKleineKop(laag, kick, titel, onder, zaad, S){
+  await doLetters();
+  const L = DO_LUCHT[laag], W = 794, H = DO_KLEIN_H, rnd = doToeval(zaad + laag), [c, x] = doCanvas(W, H, S || 2.2);
+  doLucht(x, L, W, H, rnd);
+  if(L.licht === "maan") doMaan(x, 690, 50, 20, L.lucht[1][1]); else doZon(x, 690, 52, 18);
+  doHeuvels(x, L, W, H, H / 340 * 1.02);
+  x.textBaseline = "alphabetic";
+  x.fillStyle = DO_KL.goud2; x.font = "700 11px Figtree, Helvetica, Arial, sans-serif"; doSpatie(x, kick, 56, 36, 3);
+  x.fillStyle = "#fff"; let tg = 34; x.font = "600 34px Fraunces, Georgia, serif";
+  while(tg > 22 && x.measureText(titel).width > 560){ tg -= 2; x.font = "600 " + tg + "px Fraunces, Georgia, serif"; }
+  x.fillText(titel, 54, 72);
+  x.font = "400 14px Figtree, Helvetica, Arial, sans-serif"; x.fillStyle = "rgba(255,255,255,.9)";
+  x.fillText(doRegels(x, onder, 600, 1)[0] || "", 56, 98);
   return c;
 }
 // zonsopkomst aan het eind (794 x 170); tekst (optioneel) in plaats van "Morgen weer een nieuwe dag."
