@@ -4,12 +4,12 @@
 // Verschijnt elke keer, tot je "Niet meer laten zien" aanvinkt: dan staat settings.nieuwGezien = NIEUW_VERSIE.
 // Bij een volgende update met nieuws: NIEUW_VERSIE en NIEUW_ITEMS aanpassen, dan komt het venster weer.
 // Op een nieuw toestel komt eerst de uitleg (uitleg.js); dan niet ook nog dit venster.
-const NIEUW_VERSIE = "2026-12-05-1";
+const NIEUW_VERSIE = "2026-12-05-2";
 const NIEUW_ITEMS = [
   {icoon: "film", kleur: "var(--accent)", naar: "uitlegfilm",
    t: "Filmpje: zo werkt Mijn dag", te: "Video: how My day works",
-   u: "In één minuut zie je hoe de app werkt, met gesproken uitleg. Terugkijken kan altijd via het menu › Over de app.",
-   ue: "In one minute you see how the app works, with spoken explanation. You can watch it again any time via the menu › About the app."},
+   u: "In anderhalve minuut zie je hoe de app werkt, met gesproken uitleg. Terugkijken kan altijd via het menu › Over de app.",
+   ue: "In a minute and a half you see how the app works, with spoken explanation. You can watch it again any time via the menu › About the app."},
   {icoon: "zoek", kleur: "var(--accent)", naar: "hist",
    t: "Zoeken in je dagen", te: "Search your days",
    u: "Bovenaan Eerdere dagen staat een zoekveld. Typ een woord, zoals “werk” of een naam, en je ziet meteen alle dagen waarop je dat schreef. Het woord is gekleurd. Tik op een dag om hem te openen.",

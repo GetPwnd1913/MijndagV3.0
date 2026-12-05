@@ -1,6 +1,6 @@
 // © 2026 Roy van Dalem. Alle rechten voorbehouden.
 // ---------- filmpje "Zo werkt Mijn dag" (film/uitleg-nl.mp4 en film/uitleg-en.mp4) ----------
-// Commercial en uitleg in één: 60 seconden, staand, met gesproken stem en eigen muziek. Gemaakt met HyperFrames; de bron staat in filmpje/ (buiten de app).
+// Commercial en uitleg in één: 90 seconden (rustig tempo), staand, met gesproken stem en eigen muziek. Gemaakt met HyperFrames; de bron staat in filmpje/ (buiten de app).
 // Komt één keer vanzelf bij het opstarten (vóór de uitleg in stappen en "Wat is er nieuw?"), daarna via menu › Over de app.
 // settings.uitlegFilm = true zodra hij een keer in beeld is geweest (ook bij Overslaan).
 // Het bestand wordt in zijn geheel opgehaald (blob), net als reis-film.js: zo werkt spoelen ook op de iPhone en offline.
@@ -38,7 +38,7 @@ function openUitlegFilm(meteen, naSluiten){
   const over = el("button", "ghost uffover", vt("Overslaan", "Skip")); over.type = "button";
   start.appendChild(speel);
   start.appendChild(el("div", "ufftitel", vt("Zo werkt Mijn dag", "How My day works")));
-  start.appendChild(el("div", "uffsub", vt("Een filmpje van één minuut, met geluid.", "A one-minute video, with sound.")));
+  start.appendChild(el("div", "uffsub", vt("Een filmpje van anderhalve minuut, met geluid.", "A 90-second video, with sound.")));
   start.appendChild(over);
   const pauze = el("div", "uffpauze"); pauze.setAttribute("aria-hidden", "true"); pauze.innerHTML = speelSvg;
   const balk = el("div", "uffbalk"); balk.setAttribute("aria-hidden", "true"); const vul = el("i"); balk.appendChild(vul);
