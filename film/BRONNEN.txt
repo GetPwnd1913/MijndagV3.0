@@ -13,7 +13,7 @@ Muziek in muziek.m4a: 'Ascension' by Scott Buckley - released under CC-BY 4.0. w
 Ingekort: 0:00–1:40 (met uitfaden) + 3:54–einde, en het volume gelijkgetrokken.
 Naamsvermelding verplicht: staat onderaan het eindbeeld van het filmpje (reis-film.js en reis3d.js, .reisbron).
 
-Filmpje "Mijn dag" (uitleg-nl.mp4, uitleg-en.mp4, met .jpg als voorplaatje): commercial en uitleg, eigen werk, gemaakt met HyperFrames (bron in filmpje/).
-Muziek daarin: eigen werk (filmpje/muziek/maak-beat.mjs), geen rechten van anderen.
+Filmpje "Mijn dag" (uitleg-nl.mp4, uitleg-en.mp4, met .jpg als voorplaatje): TV-commercial zonder stem, eigen werk,
+gemaakt met HyperFrames (beeld) en ffmpeg (montage); bron in filmpje/.
+Muziek daarin: eigen werk (filmpje/muziek/maak-reclame.mjs), geen rechten van anderen.
 Geluidjes (tik, fonkeling, belletje, woesj): meegeleverd bij HyperFrames.
-Gesproken stem: AI-stemmen van Microsoft (Fenna voor Nederlands, Ava voor Engels), ingesproken met edge-tts.

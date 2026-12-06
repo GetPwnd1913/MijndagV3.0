@@ -4,16 +4,16 @@
 // Verschijnt elke keer, tot je "Niet meer laten zien" aanvinkt: dan staat settings.nieuwGezien = NIEUW_VERSIE.
 // Bij een volgende update met nieuws: NIEUW_VERSIE en NIEUW_ITEMS aanpassen, dan komt het venster weer.
 // Op een nieuw toestel komt eerst de uitleg (uitleg.js); dan niet ook nog dit venster.
-const NIEUW_VERSIE = "2026-12-05-3";
+const NIEUW_VERSIE = "2026-12-06-1";
 const NIEUW_ITEMS = [
+  {icoon: "film", kleur: "var(--accent)", naar: "uitlegfilm",
+   t: "Een nieuw filmpje over Mijn dag", te: "A new video about My day",
+   u: "Het filmpje is helemaal vernieuwd. In ruim een minuut volg je één dag, van de nacht tot de sterrenhemel, met muziek en tekst in beeld. Terugkijken kan altijd via het menu › Over de app.",
+   ue: "The video has been completely renewed. In just over a minute you follow one day, from the night to the starry sky, with music and text on screen. You can watch it again any time via the menu › About the app."},
   {icoon: "calendar", kleur: "var(--accent)", naar: "wf",
    t: "Je weekformulieren in een nieuw jasje", te: "Your weekly forms in a new look",
    u: "De PDF- en Word-bestanden van de Weekendvoorbespreking en de Wekelijkse Update hebben nu dezelfde opmaak als je dagbeschouwing: een lucht bovenaan, nachtblauw en goud. De vragen en je antwoorden staan op dezelfde plek als eerst.",
    ue: "The PDF and Word files of the Weekend plan and the Weekly update now have the same design as your daily reflection: a sky at the top, night blue and gold. The questions and your answers are in the same place as before."},
-  {icoon: "film", kleur: "var(--accent)", naar: "uitlegfilm",
-   t: "Filmpje: zo werkt Mijn dag", te: "Video: how My day works",
-   u: "In anderhalve minuut zie je hoe de app werkt, met gesproken uitleg. Terugkijken kan altijd via het menu › Over de app.",
-   ue: "In a minute and a half you see how the app works, with spoken explanation. You can watch it again any time via the menu › About the app."},
   {icoon: "zoek", kleur: "var(--accent)", naar: "hist",
    t: "Zoeken in je dagen", te: "Search your days",
    u: "Bovenaan Eerdere dagen staat een zoekveld. Typ een woord, zoals “werk” of een naam, en je ziet meteen alle dagen waarop je dat schreef. Het woord is gekleurd. Tik op een dag om hem te openen.",
